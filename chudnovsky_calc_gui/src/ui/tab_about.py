@@ -100,7 +100,7 @@ class TabAbout(tk.Frame):
 
         lbl_th_head = tk.Label(
             theory_card,
-            text="📐 MATHEMATICAL FOUNDATIONS & ALGORITHMIC ARCHITECTURE",
+            text="MATHEMATICAL FOUNDATIONS & ALGORITHMIC ARCHITECTURE",
             font=FONT_BOLD,
             fg=COLOR_CYAN,
             bg=COLOR_BG_CARD
