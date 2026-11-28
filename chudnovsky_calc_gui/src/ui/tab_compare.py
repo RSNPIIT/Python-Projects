@@ -1,5 +1,6 @@
 """
 tab_compare.py - Benchmark Comparisons & Interactive Monte Carlo Pi Dartboard.
+Minimalist, clean design, FlatButton widgets, no emojis.
 """
 
 import math
@@ -11,7 +12,7 @@ from .theme import (
     COLOR_GOLD, COLOR_CYAN, COLOR_GREEN, COLOR_RED, COLOR_TEXT_PRIMARY,
     COLOR_TEXT_SECONDARY, FONT_SUBTITLE, FONT_BOLD, FONT_BODY, FONT_STAT_VAL, FONT_STAT_LBL
 )
-from .widgets import CardFrame, GlowingButton, StatBadge
+from .widgets import CardFrame, FlatButton, StatBadge
 
 
 class TabCompare(tk.Frame):
@@ -22,7 +23,6 @@ class TabCompare(tk.Frame):
 
         self.total_darts = 0
         self.inside_darts = 0
-        self.simulating = False
 
         self.columnconfigure(0, weight=1)
         self.columnconfigure(1, weight=1)
@@ -40,17 +40,17 @@ class TabCompare(tk.Frame):
         self._build_monte_carlo_view()
 
     def _build_comparison_table(self):
-        tk.Label(self.left_col, text="📐 HISTORICAL PI CONVERGENCE COMPARISON", font=FONT_SUBTITLE, fg=COLOR_GOLD, bg=COLOR_BG_CARD).pack(anchor="w", pady=(0, 4))
-        tk.Label(self.left_col, text="How different mathematical breakthroughs revolutionized Pi calculation:", font=FONT_BODY, fg=COLOR_TEXT_SECONDARY, bg=COLOR_BG_CARD).pack(anchor="w", pady=(0, 10))
+        tk.Label(self.left_col, text="HISTORICAL CONVERGENCE COMPARISON", font=FONT_SUBTITLE, fg=COLOR_GOLD, bg=COLOR_BG_CARD).pack(anchor="w", pady=(0, 4))
+        tk.Label(self.left_col, text="Evolution of mathematical techniques for calculating Pi:", font=FONT_BODY, fg=COLOR_TEXT_SECONDARY, bg=COLOR_BG_CARD).pack(anchor="w", pady=(0, 10))
 
         # Comparison cards
         algos = [
-            ("Chudnovsky (1988)", "14.18 digits / term", "Super-exponential convergence. Used to calculate trillions of digits today.", COLOR_GREEN),
-            ("Ramanujan (1914)", "8 digits / term", "Formula: 1/pi = 2*sqrt(2)/9801 * sum(...) basis of modern engines.", COLOR_CYAN),
-            ("Nilakantha (1500)", "~0.001 per term", "Formula: 3 + 4/(2*3*4) - 4/(4*5*6) + ... (cubic denominator).", COLOR_GOLD),
-            ("Archimedes (250 BC)", "Doubling polygons", "Inscribing 96-sided polygons gave 3.1408 < pi < 3.1428.", "#A855F7"),
-            ("Leibniz (1673)", "~0.000001 (very slow)", "Formula: 4 * (1 - 1/3 + 1/5 - 1/7 + ...). Needs 500,000 terms for 5 digits!", COLOR_RED),
-            ("Monte Carlo (1940s)", "Probabilistic (1/sqrt(N))", "Random dart sampling: Area_circle / Area_square = pi / 4.", "#38BDF8")
+            ("Chudnovsky (1988)", "14.18 digits / term", "Super-exponential convergence. Standard algorithm for world-record calculations.", COLOR_GREEN),
+            ("Ramanujan (1914)", "8 digits / term", "Modular equations basis of modern arbitrary-precision hypergeometric engines.", COLOR_CYAN),
+            ("Nilakantha (1500)", "~0.001 per term", "Series: 3 + 4/(2*3*4) - 4/(4*5*6) + ... (cubic denominator).", COLOR_GOLD),
+            ("Archimedes (250 BC)", "Doubling polygons", "Inscribed and circumscribed 96-sided polygons yielded 3.1408 < pi < 3.1428.", "#A855F7"),
+            ("Leibniz (1673)", "~0.000001 (slow)", "Series: 4 * (1 - 1/3 + 1/5 - 1/7 + ...). Requires 500,000 terms for 5 digits.", COLOR_RED),
+            ("Monte Carlo (1940s)", "Probabilistic O(1/√N)", "Geometric dart sampling: Area_circle / Area_square = pi / 4.", "#38BDF8")
         ]
 
         for name, speed, note, col in algos:
@@ -65,8 +65,8 @@ class TabCompare(tk.Frame):
             tk.Label(card, text=note, font=("Helvetica", 9), fg=COLOR_TEXT_SECONDARY, bg=COLOR_BG_CARD_LIGHT, wraplength=420, justify="left").pack(anchor="w", pady=(2, 0))
 
     def _build_monte_carlo_view(self):
-        tk.Label(self.right_col, text="🎯 MONTE CARLO DART SIMULATOR", font=FONT_SUBTITLE, fg=COLOR_CYAN, bg=COLOR_BG_CARD).pack(anchor="w", pady=(0, 4))
-        tk.Label(self.right_col, text="Throwing random darts into a 1×1 quadrant to approximate Pi:", font=FONT_BODY, fg=COLOR_TEXT_SECONDARY, bg=COLOR_BG_CARD).pack(anchor="w", pady=(0, 6))
+        tk.Label(self.right_col, text="MONTE CARLO DART SIMULATOR", font=FONT_SUBTITLE, fg=COLOR_CYAN, bg=COLOR_BG_CARD).pack(anchor="w", pady=(0, 4))
+        tk.Label(self.right_col, text="Throwing random darts into a 1×1 quadrant to estimate Pi:", font=FONT_BODY, fg=COLOR_TEXT_SECONDARY, bg=COLOR_BG_CARD).pack(anchor="w", pady=(0, 6))
 
         # Canvas for Dartboard
         self.canvas_darts = tk.Canvas(self.right_col, width=260, height=260, bg="#0B0F19", highlightthickness=1, highlightbackground=COLOR_BORDER)
@@ -91,17 +91,15 @@ class TabCompare(tk.Frame):
         row_ctrl = tk.Frame(self.right_col, bg=COLOR_BG_CARD)
         row_ctrl.pack(fill="x", pady=8)
 
-        GlowingButton(row_ctrl, text="+ 500 Darts", command=lambda: self.throw_darts(500), bg=COLOR_CYAN, fg="#0F172A", padx=10, pady=4).pack(side="left", padx=4)
-        GlowingButton(row_ctrl, text="+ 5,000 Darts", command=lambda: self.throw_darts(5000), bg=COLOR_GOLD, fg="#0F172A", padx=10, pady=4).pack(side="left", padx=4)
-        GlowingButton(row_ctrl, text="↺ Reset", command=self.reset_darts, bg=COLOR_BG_CARD_LIGHT, fg=COLOR_TEXT_PRIMARY, padx=10, pady=4).pack(side="left", padx=4)
+        FlatButton(row_ctrl, text="+ 500 Darts", command=lambda: self.throw_darts(500), bg=COLOR_CYAN, fg="#0F172A", padx=10, pady=4, font=("Helvetica", 9, "bold")).pack(side="left", padx=4)
+        FlatButton(row_ctrl, text="+ 5,000 Darts", command=lambda: self.throw_darts(5000), bg=COLOR_GOLD, fg="#0F172A", padx=10, pady=4, font=("Helvetica", 9, "bold")).pack(side="left", padx=4)
+        FlatButton(row_ctrl, text="Reset", command=self.reset_darts, bg=COLOR_BG_CARD_LIGHT, fg=COLOR_TEXT_PRIMARY, padx=10, pady=4, font=("Helvetica", 9)).pack(side="left", padx=4)
 
     def _init_dart_canvas(self):
         self.canvas_darts.delete("all")
         s = 240
         pad = 10
-        # Draw 1x1 quadrant box
         self.canvas_darts.create_rectangle(pad, pad, pad + s, pad + s, outline=COLOR_BORDER, width=2)
-        # Draw quarter circle arc
         self.canvas_darts.create_arc(pad - s, pad - s, pad + s, pad + s, start=270, extent=90, outline=COLOR_GOLD, width=2, style="arc")
 
     def throw_darts(self, count: int):
@@ -116,8 +114,7 @@ class TabCompare(tk.Frame):
             if is_in:
                 inside_delta += 1
 
-            # Draw visual sample dot
-            if random.random() < 0.25:  # Sample subset so UI stays fast
+            if random.random() < 0.25:
                 px = pad + int(x * s)
                 py = pad + s - int(y * s)
                 col = COLOR_CYAN if is_in else COLOR_RED
@@ -127,7 +124,6 @@ class TabCompare(tk.Frame):
         self.inside_darts += inside_delta
 
         approx = (4.0 * self.inside_darts) / max(1, self.total_darts)
-        err = abs(approx - math.pi)
 
         self.badge_darts.set_value(f"{self.total_darts:,}")
         self.badge_approx.set_value(f"{approx:.5f}")
