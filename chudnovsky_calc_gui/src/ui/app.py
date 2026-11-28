@@ -1,18 +1,21 @@
 """
 app.py - Main Application Coordinator for Chudnovsky Calculator GUI.
-5-tab navigation header, global state broadcasting, keyboard shortcuts, and theme management.
+Minimalist 5-tab navigation header, state broadcasting, graceful exit confirmations,
+and keyboard shortcut bindings.
 """
 
 import os
 import signal
+import sys
 import tkinter as tk
-from tkinter import ttk
+from tkinter import messagebox
 
 from .theme import (
     COLOR_BG_ROOT, COLOR_BG_CARD, COLOR_BG_CARD_LIGHT, COLOR_BORDER,
-    COLOR_GOLD, COLOR_CYAN, COLOR_TEXT_PRIMARY, COLOR_TEXT_SECONDARY,
-    COLOR_TEXT_MUTED, FONT_TITLE, FONT_SUBTITLE, FONT_BOLD
+    COLOR_BORDER_FOCUS, COLOR_GOLD, COLOR_CYAN, COLOR_TEXT_PRIMARY,
+    COLOR_TEXT_SECONDARY, COLOR_TEXT_MUTED, FONT_TITLE, FONT_SUBTITLE, FONT_BOLD
 )
+from .widgets import FlatButton
 from .tab_pizza import TabPizza
 from .tab_analytics import TabAnalytics
 from .tab_search import TabSearch
@@ -21,7 +24,7 @@ from .tab_about import TabAbout
 
 
 def _trap_signals():
-    """Ignore keyboard interrupt signals while GUI is running."""
+    """Ignore keyboard interrupt signals in terminal while GUI is running."""
     for sig in ("SIGINT", "SIGQUIT", "SIGTSTP"):
         if hasattr(signal, sig):
             try:
@@ -31,7 +34,7 @@ def _trap_signals():
 
 
 class MainWindow(tk.Tk):
-    """Root Application Window with styled tab navigation."""
+    """Root Application Window with styled minimalist tab navigation."""
 
     def __init__(self):
         _trap_signals()
@@ -52,20 +55,21 @@ class MainWindow(tk.Tk):
         self._build_header()
         self._build_tabs()
         self._bind_shortcuts()
+        self._setup_graceful_exit()
 
     def _build_header(self):
-        """Top banner and navigation pills."""
-        hdr_frame = tk.Frame(self, bg=COLOR_BG_CARD, height=65, relief="flat")
+        """Top banner and clean minimalist navigation pills."""
+        hdr_frame = tk.Frame(self, bg=COLOR_BG_CARD, height=60, relief="flat", highlightthickness=1, highlightbackground=COLOR_BORDER)
         hdr_frame.pack(fill="x", side="top")
 
-        # Left Branding
-        brand_frame = tk.Frame(hdr_frame, bg=COLOR_BG_CARD, padx=18, pady=10)
+        # Left Branding (No emojis, sleek typographic layout)
+        brand_frame = tk.Frame(hdr_frame, bg=COLOR_BG_CARD, padx=20, pady=10)
         brand_frame.pack(side="left")
 
         lbl_brand = tk.Label(
             brand_frame,
-            text="🍕 THE ACCURATE PIZZA",
-            font=("Helvetica", 15, "bold"),
+            text="THE ACCURATE PIZZA",
+            font=("Helvetica", 14, "bold"),
             fg=COLOR_GOLD,
             bg=COLOR_BG_CARD
         )
@@ -80,36 +84,33 @@ class MainWindow(tk.Tk):
         )
         lbl_sub.pack(anchor="w")
 
-        # Right Tab Bar
-        self.tab_buttons_frame = tk.Frame(hdr_frame, bg=COLOR_BG_CARD, padx=15, pady=12)
+        # Right Tab Bar (No emojis, clean flat buttons)
+        self.tab_buttons_frame = tk.Frame(hdr_frame, bg=COLOR_BG_CARD, padx=15, pady=10)
         self.tab_buttons_frame.pack(side="right")
 
         self.tab_buttons = []
         tab_names = [
-            ("🍕 The Pizza", 0),
-            ("📊 Analytics", 1),
-            ("🔍 Search", 2),
-            ("📐 Compare", 3),
-            ("📜 Theory", 4)
+            ("The Pizza", 0),
+            ("Analytics", 1),
+            ("Search", 2),
+            ("Comparison", 3),
+            ("Theory", 4)
         ]
 
         for text, idx in tab_names:
-            btn = tk.Button(
+            btn = FlatButton(
                 self.tab_buttons_frame,
                 text=text,
-                font=FONT_BOLD,
+                command=lambda i=idx: self.select_tab(i),
                 bg=COLOR_BG_CARD_LIGHT,
                 fg=COLOR_TEXT_SECONDARY,
-                activebackground=COLOR_GOLD,
-                activeforeground=COLOR_BG_ROOT,
-                relief="flat",
-                bd=0,
-                padx=12,
-                pady=6,
-                cursor="hand2",
-                command=lambda i=idx: self.select_tab(i)
+                hover_bg=COLOR_BORDER_FOCUS,
+                hover_fg=COLOR_GOLD,
+                padx=14,
+                pady=5,
+                font=FONT_BOLD
             )
-            btn.pack(side="left", padx=4)
+            btn.pack(side="left", padx=3)
             self.tab_buttons.append(btn)
 
     def _build_tabs(self):
@@ -140,27 +141,40 @@ class MainWindow(tk.Tk):
         """Switches active view and updates tab pill highlights."""
         self.current_tab_index = index
 
-        # Hide all tabs and unpack
         for i, tab in enumerate(self.tabs):
             if i == index:
                 tab.pack(fill="both", expand=True)
-                self.tab_buttons[i].config(
-                    bg=COLOR_GOLD,
-                    fg=COLOR_BG_ROOT
-                )
+                self.tab_buttons[i].config_style(bg=COLOR_GOLD, fg="#0F172A")
             else:
                 tab.pack_forget()
-                self.tab_buttons[i].config(
-                    bg=COLOR_BG_CARD_LIGHT,
-                    fg=COLOR_TEXT_SECONDARY
-                )
+                self.tab_buttons[i].config_style(bg=COLOR_BG_CARD_LIGHT, fg=COLOR_TEXT_SECONDARY)
 
-    def _on_pi_computed(self, pi_str: str):
+    def _on_pi_computed(self, pi_str: str, *args, **kwargs):
         """Called automatically when TabPizza finishes computing Pi."""
         self.computed_pi = pi_str
         # Propagate to Analytics & Search tabs
         self.tab_analytics.set_pi_digits(pi_str)
         self.tab_search.set_pi_digits(pi_str)
+
+    def _setup_graceful_exit(self):
+        """Intercepts window close and quit combinations to ask confirmation."""
+        self.protocol("WM_DELETE_WINDOW", self.confirm_quit)
+        self.bind("<Command-q>", lambda e: self.confirm_quit())
+        self.bind("<Command-Q>", lambda e: self.confirm_quit())
+        self.bind("<Control-q>", lambda e: self.confirm_quit())
+        self.bind("<Control-Q>", lambda e: self.confirm_quit())
+        self.bind("<Alt-F4>", lambda e: self.confirm_quit())
+
+    def confirm_quit(self):
+        """Prompts graceful exit confirmation dialog."""
+        ans = messagebox.askyesno(
+            "Exit Confirmation",
+            "Do you want to quit The Accurate Pizza?",
+            icon="question",
+            parent=self
+        )
+        if ans:
+            self.destroy()
 
     def _bind_shortcuts(self):
         """Global navigation shortcuts."""
