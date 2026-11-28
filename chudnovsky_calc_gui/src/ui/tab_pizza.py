@@ -1,5 +1,6 @@
 """
-tab_pizza.py - Primary "The Accurate Pizza" view with Chudnovsky Engine & Embedded Turtle Canvas.
+tab_pizza.py - Primary Calculation View with Chudnovsky Engine & Embedded Visuals.
+Minimalist, high-performance UI: read-only output, safety digit limits, and clean typography.
 """
 
 import datetime
@@ -15,15 +16,20 @@ from ..core.chudnovsky import ChudnovskyCalculator
 from ..core.exporter import PiExporter
 from .theme import (
     COLOR_BG_ROOT, COLOR_BG_CARD, COLOR_BG_CARD_LIGHT, COLOR_BORDER,
-    COLOR_GOLD, COLOR_CYAN, COLOR_GREEN, COLOR_RED, COLOR_TEXT_PRIMARY,
-    COLOR_TEXT_SECONDARY, COLOR_TEXT_MUTED, FONT_TITLE, FONT_SUBTITLE,
-    FONT_BODY, FONT_BOLD, FONT_DIGITS
+    COLOR_BORDER_FOCUS, COLOR_GOLD, COLOR_CYAN, COLOR_GREEN, COLOR_RED,
+    COLOR_TEXT_PRIMARY, COLOR_TEXT_SECONDARY, COLOR_TEXT_MUTED,
+    FONT_TITLE, FONT_SUBTITLE, FONT_BODY, FONT_BOLD, FONT_DIGITS
 )
-from .widgets import CardFrame, GlowingButton, StatBadge, CustomProgressBar
+from .widgets import CardFrame, FlatButton, StatBadge, CustomProgressBar
+
+
+# Maximum precision limit to protect system memory and prevent CPU freezing
+MAX_SAFE_DIGITS = 5000
+DEFAULT_DIGITS = 500
 
 
 class TabPizza(tk.Frame):
-    """Main calculation and visualization tab."""
+    """Minimalist primary calculation and visual representation view."""
 
     def __init__(self, parent, assets_dir: str, on_pi_computed=None):
         super().__init__(parent, bg=COLOR_BG_ROOT)
@@ -38,17 +44,17 @@ class TabPizza(tk.Frame):
         self._load_pizza_image()
 
     def _build_ui(self):
-        # Configure 2-column grid
+        # 2-column balanced layout
         self.columnconfigure(0, weight=1)
         self.columnconfigure(1, weight=1)
         self.rowconfigure(0, weight=1)
 
         # Left Column: Inputs, Controls & Telemetry
-        self.left_col = tk.Frame(self, bg=COLOR_BG_ROOT, padx=10, pady=10)
+        self.left_col = tk.Frame(self, bg=COLOR_BG_ROOT, padx=12, pady=12)
         self.left_col.grid(row=0, column=0, sticky="nsew")
 
-        # Right Column: Visuals & Digit Stream Output
-        self.right_col = tk.Frame(self, bg=COLOR_BG_ROOT, padx=10, pady=10)
+        # Right Column: Visuals & Read-Only Digit Stream
+        self.right_col = tk.Frame(self, bg=COLOR_BG_ROOT, padx=12, pady=12)
         self.right_col.grid(row=0, column=1, sticky="nsew")
 
         self._build_left_panel()
@@ -59,47 +65,85 @@ class TabPizza(tk.Frame):
         card_calc = CardFrame(self.left_col)
         card_calc.pack(fill="x", pady=(0, 10))
 
-        lbl_head = tk.Label(card_calc, text="🍕 THE ACCURATE PIZZA // ENGINE", font=FONT_SUBTITLE, fg=COLOR_GOLD, bg=COLOR_BG_CARD)
+        lbl_head = tk.Label(
+            card_calc,
+            text="CHUDNOVSKY CALCULATION ENGINE",
+            font=FONT_SUBTITLE,
+            fg=COLOR_GOLD,
+            bg=COLOR_BG_CARD
+        )
         lbl_head.pack(anchor="w", pady=(0, 10))
 
-        # Digits input row
+        # Precision Input Row
         row_inp = tk.Frame(card_calc, bg=COLOR_BG_CARD)
         row_inp.pack(fill="x", pady=4)
 
-        tk.Label(row_inp, text="Target Digits:", font=FONT_BOLD, fg=COLOR_TEXT_PRIMARY, bg=COLOR_BG_CARD).pack(side="left")
-        self.entry_digits = tk.Entry(row_inp, width=10, font=FONT_BOLD, justify="center", bg=COLOR_BG_CARD_LIGHT, fg=COLOR_GOLD, insertbackground="white", highlightthickness=1, highlightbackground=COLOR_BORDER)
-        self.entry_digits.insert(0, "500")
+        tk.Label(
+            row_inp,
+            text="Decimal Places:",
+            font=FONT_BOLD,
+            fg=COLOR_TEXT_PRIMARY,
+            bg=COLOR_BG_CARD
+        ).pack(side="left")
+
+        self.entry_digits = tk.Entry(
+            row_inp,
+            width=8,
+            font=FONT_BOLD,
+            justify="center",
+            bg=COLOR_BG_CARD_LIGHT,
+            fg=COLOR_GOLD,
+            insertbackground="white",
+            highlightthickness=1,
+            highlightbackground=COLOR_BORDER
+        )
+        self.entry_digits.insert(0, str(DEFAULT_DIGITS))
         self.entry_digits.pack(side="left", padx=10)
 
-        # Presets Buttons
+        lbl_limit = tk.Label(
+            row_inp,
+            text=f"(Max: {MAX_SAFE_DIGITS:,})",
+            font=("Helvetica", 9),
+            fg=COLOR_TEXT_MUTED,
+            bg=COLOR_BG_CARD
+        )
+        lbl_limit.pack(side="left")
+
+        # Presets Row
         row_presets = tk.Frame(card_calc, bg=COLOR_BG_CARD)
-        row_presets.pack(fill="x", pady=(6, 12))
-        tk.Label(row_presets, text="Quick Presets:", font=FONT_BODY, fg=COLOR_TEXT_SECONDARY, bg=COLOR_BG_CARD).pack(side="left")
+        row_presets.pack(fill="x", pady=(8, 12))
+
+        tk.Label(
+            row_presets,
+            text="Presets:",
+            font=FONT_BODY,
+            fg=COLOR_TEXT_SECONDARY,
+            bg=COLOR_BG_CARD
+        ).pack(side="left", padx=(0, 8))
 
         for val in [50, 150, 500, 1000, 1500, 5000]:
-            btn = tk.Button(
+            btn = FlatButton(
                 row_presets,
                 text=str(val),
-                font=("Helvetica", 9),
+                command=lambda v=val: self._set_digits(v),
                 bg=COLOR_BG_CARD_LIGHT,
                 fg=COLOR_TEXT_PRIMARY,
-                activebackground=COLOR_BORDER,
-                relief="flat",
-                padx=6,
-                pady=1,
-                cursor="hand2",
-                command=lambda v=val: self._set_digits(v)
+                hover_bg=COLOR_BORDER_FOCUS,
+                hover_fg=COLOR_GOLD,
+                padx=8,
+                pady=2,
+                font=("Helvetica", 9, "bold")
             )
             btn.pack(side="left", padx=3)
 
         # Algorithm Selection Radiobuttons
         self.algo_var = tk.StringVar(value="fast")
         row_algos = tk.Frame(card_calc, bg=COLOR_BG_CARD)
-        row_algos.pack(fill="x", pady=4)
+        row_algos.pack(fill="x", pady=(2, 10))
 
         rb_fast = tk.Radiobutton(
             row_algos,
-            text="⚡ Binary Recurrence Chudnovsky (Ultra-Fast)",
+            text="Binary Recurrence (Fast O(N) Integer Recurrence)",
             variable=self.algo_var,
             value="fast",
             font=FONT_BODY,
@@ -112,7 +156,7 @@ class TabPizza(tk.Frame):
 
         rb_classic = tk.Radiobutton(
             row_algos,
-            text="📜 Classical Explicit Factorials (User's Exact Formula)",
+            text="Explicit Factorials (Classic Factorial Formula)",
             variable=self.algo_var,
             value="classic",
             font=FONT_BODY,
@@ -121,30 +165,62 @@ class TabPizza(tk.Frame):
             selectcolor=COLOR_BG_CARD_LIGHT,
             activebackground=COLOR_BG_CARD
         )
-        rb_classic.pack(anchor="w", pady=(2, 8))
+        rb_classic.pack(anchor="w", pady=(2, 6))
 
         # Action Buttons Row
         row_actions = tk.Frame(card_calc, bg=COLOR_BG_CARD)
         row_actions.pack(fill="x", pady=6)
 
-        self.btn_compute = GlowingButton(row_actions, text="▶ COMPUTE PI DIGITS", command=self.start_computation, bg=COLOR_GOLD, fg="#0F172A", padx=18, pady=8)
+        self.btn_compute = FlatButton(
+            row_actions,
+            text="COMPUTE PI",
+            command=self.start_computation,
+            bg=COLOR_GOLD,
+            fg="#0F172A",
+            hover_bg="#FBBF24",
+            hover_fg="#0F172A",
+            padx=18,
+            pady=8
+        )
         self.btn_compute.pack(side="left", padx=(0, 10))
 
-        self.btn_cancel = GlowingButton(row_actions, text="🛑 CANCEL", command=self.cancel_computation, bg=COLOR_RED, fg="white", hover_bg="#DC2626", padx=14, pady=8)
+        self.btn_cancel = FlatButton(
+            row_actions,
+            text="CANCEL",
+            command=self.cancel_computation,
+            bg=COLOR_BG_CARD_LIGHT,
+            fg=COLOR_RED,
+            hover_bg="#EF4444",
+            hover_fg="white",
+            padx=14,
+            pady=8
+        )
         self.btn_cancel.pack(side="left")
 
         # Progress Bar & Status
         self.progress_bar = CustomProgressBar(card_calc, fill_color=COLOR_GOLD)
         self.progress_bar.pack(fill="x", pady=(12, 4))
 
-        self.lbl_status = tk.Label(card_calc, text="Ready to compute Pi digits.", font=("Helvetica", 9), fg=COLOR_TEXT_SECONDARY, bg=COLOR_BG_CARD)
+        self.lbl_status = tk.Label(
+            card_calc,
+            text="Ready to compute Pi digits.",
+            font=("Helvetica", 9),
+            fg=COLOR_TEXT_SECONDARY,
+            bg=COLOR_BG_CARD
+        )
         self.lbl_status.pack(anchor="w")
 
         # 2. Performance Telemetry Card
         self.card_stats = CardFrame(self.left_col)
         self.card_stats.pack(fill="x", pady=5)
 
-        tk.Label(self.card_stats, text="BENCHMARK TELEMETRY", font=("Helvetica", 10, "bold"), fg=COLOR_TEXT_SECONDARY, bg=COLOR_BG_CARD).pack(anchor="w", pady=(0, 6))
+        tk.Label(
+            self.card_stats,
+            text="BENCHMARK TELEMETRY",
+            font=("Helvetica", 10, "bold"),
+            fg=COLOR_TEXT_SECONDARY,
+            bg=COLOR_BG_CARD
+        ).pack(anchor="w", pady=(0, 6))
 
         grid_stats = tk.Frame(self.card_stats, bg=COLOR_BG_CARD)
         grid_stats.pack(fill="x")
@@ -167,69 +243,160 @@ class TabPizza(tk.Frame):
         card_export = CardFrame(self.left_col)
         card_export.pack(fill="x", pady=5)
 
-        tk.Label(card_export, text="DATA EXPORTS & TOOLS", font=("Helvetica", 10, "bold"), fg=COLOR_TEXT_SECONDARY, bg=COLOR_BG_CARD).pack(anchor="w", pady=(0, 6))
+        tk.Label(
+            card_export,
+            text="DATA EXPORTS & TOOLS",
+            font=("Helvetica", 10, "bold"),
+            fg=COLOR_TEXT_SECONDARY,
+            bg=COLOR_BG_CARD
+        ).pack(anchor="w", pady=(0, 6))
 
         row_exp = tk.Frame(card_export, bg=COLOR_BG_CARD)
         row_exp.pack(fill="x")
 
-        GlowingButton(row_exp, text="📋 Copy", command=self.copy_digits, bg=COLOR_BG_CARD_LIGHT, fg=COLOR_TEXT_PRIMARY, padx=10, pady=4).pack(side="left", padx=4)
-        GlowingButton(row_exp, text="💾 Save TXT", command=self.save_txt, bg=COLOR_BG_CARD_LIGHT, fg=COLOR_TEXT_PRIMARY, padx=10, pady=4).pack(side="left", padx=4)
-        GlowingButton(row_exp, text="📦 Save JSON", command=self.save_json, bg=COLOR_BG_CARD_LIGHT, fg=COLOR_TEXT_PRIMARY, padx=10, pady=4).pack(side="left", padx=4)
-        GlowingButton(row_exp, text="🐢 Timmy Live Turtle", command=self.run_turtle_circle, bg=COLOR_GREEN, fg="#0F172A", hover_bg="#34D399", padx=10, pady=4).pack(side="left", padx=4)
+        FlatButton(
+            row_exp,
+            text="Copy Digits",
+            command=self.copy_digits,
+            bg=COLOR_BG_CARD_LIGHT,
+            fg=COLOR_TEXT_PRIMARY,
+            padx=10,
+            pady=4,
+            font=("Helvetica", 9)
+        ).pack(side="left", padx=4)
+
+        FlatButton(
+            row_exp,
+            text="Save TXT",
+            command=self.save_txt,
+            bg=COLOR_BG_CARD_LIGHT,
+            fg=COLOR_TEXT_PRIMARY,
+            padx=10,
+            pady=4,
+            font=("Helvetica", 9)
+        ).pack(side="left", padx=4)
+
+        FlatButton(
+            row_exp,
+            text="Save JSON",
+            command=self.save_json,
+            bg=COLOR_BG_CARD_LIGHT,
+            fg=COLOR_TEXT_PRIMARY,
+            padx=10,
+            pady=4,
+            font=("Helvetica", 9)
+        ).pack(side="left", padx=4)
+
+        FlatButton(
+            row_exp,
+            text="Draw Turtle Circle",
+            command=self.run_turtle_circle,
+            bg=COLOR_BG_CARD_LIGHT,
+            fg=COLOR_GREEN,
+            hover_bg=COLOR_BORDER_FOCUS,
+            hover_fg=COLOR_GREEN,
+            padx=10,
+            pady=4,
+            font=("Helvetica", 9, "bold")
+        ).pack(side="left", padx=4)
 
     def _build_right_panel(self):
-        # 1. Pizza Visual Display / Turtle Canvas
+        # 1. Visual Canvas Card (Two Modes: Pizza Art vs Turtle Simulation)
         self.card_visual = CardFrame(self.right_col)
         self.card_visual.pack(fill="x", pady=(0, 10))
 
         row_vis_ctrl = tk.Frame(self.card_visual, bg=COLOR_BG_CARD)
         row_vis_ctrl.pack(fill="x", pady=(0, 6))
 
-        tk.Label(row_vis_ctrl, text="VISUAL CANVAS", font=("Helvetica", 10, "bold"), fg=COLOR_TEXT_SECONDARY, bg=COLOR_BG_CARD).pack(side="left")
+        tk.Label(
+            row_vis_ctrl,
+            text="VISUAL DISPLAY (TWO MODES)",
+            font=("Helvetica", 10, "bold"),
+            fg=COLOR_TEXT_SECONDARY,
+            bg=COLOR_BG_CARD
+        ).pack(side="left")
 
-        self.btn_toggle_vis = tk.Button(
+        self.btn_toggle_vis = FlatButton(
             row_vis_ctrl,
             text="Switch to Turtle Canvas",
-            font=("Helvetica", 9),
+            command=self._toggle_visual_mode,
             bg=COLOR_BG_CARD_LIGHT,
             fg=COLOR_GOLD,
-            relief="flat",
             padx=8,
-            pady=1,
-            cursor="hand2",
-            command=self._toggle_visual_mode
+            pady=2,
+            font=("Helvetica", 9)
         )
         self.btn_toggle_vis.pack(side="right")
 
-        # Container for either Image or Turtle Canvas
+        # Container for Image or Turtle Canvas
         self.vis_container = tk.Frame(self.card_visual, width=320, height=220, bg="#0B0F19")
         self.vis_container.pack(fill="both", expand=True)
 
         self.lbl_pizza_img = tk.Label(self.vis_container, bg="#0B0F19")
         self.lbl_pizza_img.pack(fill="both", expand=True)
 
-        # Embedded Turtle canvas (hidden initially until toggled or requested)
+        # Embedded Turtle Canvas (switched on demand)
         self.turtle_canvas = tk.Canvas(self.vis_container, width=320, height=220, bg="black", highlightthickness=0)
         self.turtle_screen = None
         self.timmy = None
         self.is_turtle_mode = False
 
-        # 2. Output Stream Card
+        # 2. Output Stream Card (Strictly Read-Only, No Editing Allowed)
         card_out = CardFrame(self.right_col)
         card_out.pack(fill="both", expand=True)
 
-        tk.Label(card_out, text="COMPUTED PI DIGIT STREAM", font=("Helvetica", 10, "bold"), fg=COLOR_TEXT_SECONDARY, bg=COLOR_BG_CARD).pack(anchor="w", pady=(0, 4))
+        row_out_hdr = tk.Frame(card_out, bg=COLOR_BG_CARD)
+        row_out_hdr.pack(fill="x", pady=(0, 4))
 
-        self.txt_output = tk.Text(card_out, height=12, font=FONT_DIGITS, bg="#0B0F19", fg=COLOR_TEXT_PRIMARY, insertbackground="white", highlightthickness=1, highlightbackground=COLOR_BORDER, wrap="char")
+        tk.Label(
+            row_out_hdr,
+            text="PI DECIMAL DIGITS (READ ONLY)",
+            font=("Helvetica", 10, "bold"),
+            fg=COLOR_TEXT_SECONDARY,
+            bg=COLOR_BG_CARD
+        ).pack(side="left")
+
+        tk.Label(
+            row_out_hdr,
+            text="Direct editing is disabled",
+            font=("Helvetica", 8, "italic"),
+            fg=COLOR_TEXT_MUTED,
+            bg=COLOR_BG_CARD
+        ).pack(side="right")
+
+        self.txt_output = tk.Text(
+            card_out,
+            height=12,
+            font=FONT_DIGITS,
+            bg="#0B0F19",
+            fg=COLOR_TEXT_PRIMARY,
+            insertbackground="#0B0F19",  # Hides blinking cursor
+            highlightthickness=1,
+            highlightbackground=COLOR_BORDER,
+            wrap="char",
+            cursor="arrow",
+            state="disabled"  # User cannot edit!
+        )
         scroll = tk.Scrollbar(card_out, command=self.txt_output.yview)
         self.txt_output.config(yscrollcommand=scroll.set)
 
         scroll.pack(side="right", fill="y")
         self.txt_output.pack(side="left", fill="both", expand=True)
 
-        # Tag formatting for initial digits
+        # Set default text into disabled widget safely
         self.txt_output.tag_configure("gold_pi", foreground=COLOR_GOLD, font=("Courier New", 12, "bold"))
-        self.txt_output.insert("1.0", "3.1415926535...")
+        self._write_output_text("3.14159265358979323846264338327950288419716939937510...")
+
+    def _write_output_text(self, text: str):
+        """Safely updates text into the read-only Text widget."""
+        self.txt_output.config(state="normal")
+        self.txt_output.delete("1.0", "end")
+        if text.startswith("3."):
+            self.txt_output.insert("1.0", "3.", "gold_pi")
+            self.txt_output.insert("end", text[2:])
+        else:
+            self.txt_output.insert("1.0", text)
+        self.txt_output.config(state="disabled")
 
     def _set_digits(self, val: int):
         self.entry_digits.delete(0, "end")
@@ -262,79 +429,99 @@ class TabPizza(tk.Frame):
         if self.turtle_screen is None:
             self.turtle_screen = turtle.TurtleScreen(self.turtle_canvas)
             self.turtle_screen.bgcolor("black")
+            self.turtle_screen.tracer(0)
             self.timmy = turtle.RawTurtle(self.turtle_screen)
-            self.timmy.shape("turtle")
-            self.timmy.color("yellow")
-            self.timmy.pensize(3)
             self.timmy.hideturtle()
             self.timmy.speed(0)
 
     def run_turtle_circle(self):
-        """Replicates user's original Turtle drawing in the embedded canvas!"""
+        """Draws circle and user's signature message inside embedded Turtle canvas."""
         if not self.is_turtle_mode:
             self._toggle_visual_mode()
 
         self._init_turtle()
         self.timmy.clear()
         self.timmy.penup()
-        self.timmy.home()
-        self.timmy.sety(-75)
+        self.timmy.goto(0, -75)
         self.timmy.pendown()
-        self.timmy.color("yellow")
+        self.timmy.pensize(3)
+        self.timmy.pencolor("#F59E0B")  # Gold circle
+
+        # Draw circle of radius 75 (fits cleanly in 220px canvas)
         self.timmy.circle(75)
 
+        # Write user's signature text
+        now_year = datetime.datetime.now().year
         self.timmy.penup()
-        self.timmy.home()
-        yr = datetime.datetime.now().year
-        self.timmy.color("#F59E0B")
-        self.timmy.write(f"The [PI]zza is Served!\nHappy Pi Day {yr}", align="center", font=("Arial", 11, "bold"))
+        self.timmy.goto(0, -15)
+        self.timmy.pencolor("white")
+        self.timmy.write("The [PI]zza is Served", align="center", font=("Arial", 14, "bold"))
+
+        self.timmy.goto(0, -35)
+        self.timmy.pencolor("#06B6D4")
+        self.timmy.write(f"Happy Pi Day {now_year}", align="center", font=("Arial", 11, "normal"))
+
+        self.turtle_screen.update()
 
     def start_computation(self):
         if self.is_calculating:
             return
 
+        # Validate digits input & enforce memory safety cap
+        raw_val = self.entry_digits.get().strip()
         try:
-            digits = int(self.entry_digits.get().strip())
-            if digits <= 0:
-                messagebox.showerror("Invalid Input", "Please enter a positive number of decimal digits.")
-                return
-            if digits > 50000:
-                if not messagebox.askyesno("High Precision Warning", "Calculating over 50,000 digits may take several seconds. Proceed?"):
-                    return
+            digits = int(raw_val)
         except ValueError:
-            messagebox.showerror("Format Error", "Please enter a valid integer for digits.")
+            messagebox.showerror("Invalid Input", "Please enter a valid positive integer.")
             return
+
+        if digits <= 0:
+            messagebox.showerror("Invalid Range", "Precision must be at least 1 decimal place.")
+            return
+
+        if digits > MAX_SAFE_DIGITS:
+            messagebox.showwarning(
+                "Memory Safety Protection",
+                f"For system memory and performance protection, calculation is capped at {MAX_SAFE_DIGITS:,} decimal places."
+            )
+            digits = MAX_SAFE_DIGITS
+            self._set_digits(digits)
 
         self.is_calculating = True
         self.cancel_flag = False
-        self.progress_bar.set_progress(0.0)
-        self.btn_compute.config(state="disabled")
-        self.lbl_status.config(text="Computing Pi with Chudnovsky algorithm...", fg=COLOR_GOLD)
+        self.btn_compute.set_state("disabled")
+        self.lbl_status.config(text=f"Calculating {digits:,} digits of Pi...", fg=COLOR_GOLD)
+        self.progress_bar.set_progress(0.05)
 
-        # Run computation in background worker thread
-        threading.Thread(target=self._worker_thread, args=(digits, self.algo_var.get()), daemon=True).start()
+        algo_mode = self.algo_var.get()
+
+        thread = threading.Thread(
+            target=self._worker_calculate,
+            args=(digits, algo_mode),
+            daemon=True
+        )
+        thread.start()
 
     def cancel_computation(self):
         if self.is_calculating:
             self.cancel_flag = True
             self.lbl_status.config(text="Cancelling calculation...", fg=COLOR_RED)
 
-    def _worker_thread(self, digits: int, algo_mode: str):
+    def _worker_calculate(self, digits: int, algo_mode: str):
         try:
-            def _progress(curr, total, msg):
-                if total > 0:
-                    ratio = curr / total
-                    self.after(0, lambda r=ratio, m=msg: self._update_progress_ui(r, m))
+            def _progress(step: int, total: int, msg: str):
+                ratio = step / max(1, total)
+                self.after(0, lambda r=ratio, m=msg: self._update_progress_ui(r, m))
 
             def _cancel():
                 return self.cancel_flag
 
             if algo_mode == "fast":
                 pi_str, elapsed, iters = ChudnovskyCalculator.calculate_fast(digits, _progress, _cancel)
-                algo_name = "Fast Binary Recurrence"
+                algo_name = "Binary Recurrence"
             else:
                 pi_str, elapsed, iters = ChudnovskyCalculator.calculate_classic_factorial(digits, _progress, _cancel)
-                algo_name = "Classical Chudnovsky Factorials"
+                algo_name = "Explicit Factorials"
 
             self.after(0, lambda: self._on_computation_success(pi_str, digits, elapsed, iters, algo_name))
 
@@ -350,7 +537,7 @@ class TabPizza(tk.Frame):
     def _on_computation_success(self, pi_str: str, digits: int, elapsed: float, iters: int, algo_name: str):
         self.is_calculating = False
         self.current_pi = pi_str
-        self.btn_compute.config(state="normal")
+        self.btn_compute.set_state("normal")
         self.progress_bar.set_progress(1.0)
 
         rate = digits / max(0.0001, elapsed)
@@ -359,12 +546,10 @@ class TabPizza(tk.Frame):
         self.badge_rate.set_value(f"{rate:,.0f}")
         self.badge_iters.set_value(str(iters))
 
-        self.lbl_status.config(text=f"Completed {digits:,} digits in {elapsed:.4f}s using {algo_name}!", fg=COLOR_GREEN)
+        self.lbl_status.config(text=f"Completed {digits:,} digits in {elapsed:.4f}s using {algo_name}.", fg=COLOR_GREEN)
 
-        # Populate output text
-        self.txt_output.delete("1.0", "end")
-        self.txt_output.insert("1.0", pi_str[:2], "gold_pi")  # "3."
-        self.txt_output.insert("end", pi_str[2:])
+        # Populate output text securely in read-only mode
+        self._write_output_text(pi_str)
 
         # Animate turtle circle if in turtle mode
         if self.is_turtle_mode:
@@ -376,12 +561,12 @@ class TabPizza(tk.Frame):
 
     def _on_computation_cancelled(self):
         self.is_calculating = False
-        self.btn_compute.config(state="normal")
+        self.btn_compute.set_state("normal")
         self.lbl_status.config(text="Calculation cancelled.", fg=COLOR_TEXT_SECONDARY)
 
     def _on_computation_error(self, err: str):
         self.is_calculating = False
-        self.btn_compute.config(state="normal")
+        self.btn_compute.set_state("normal")
         self.lbl_status.config(text=f"Error: {err}", fg=COLOR_RED)
         messagebox.showerror("Calculation Error", err)
 
@@ -391,7 +576,7 @@ class TabPizza(tk.Frame):
             return
         self.clipboard_clear()
         self.clipboard_append(self.current_pi)
-        messagebox.showinfo("Copied", f"Copied {len(self.current_pi) - 1:,} digits of Pi to clipboard!")
+        messagebox.showinfo("Copied", f"Copied {len(self.current_pi) - 2:,} decimal places of Pi to clipboard.")
 
     def save_txt(self):
         if not self.current_pi:
