@@ -1,5 +1,6 @@
 """
 tab_analytics.py - Digit Frequency Distribution Chart and 2D Pi Random Walk Visualizer.
+Clean minimalist layout, no emojis, consistent dark theme styling.
 """
 
 import math
@@ -11,7 +12,7 @@ from .theme import (
     COLOR_GOLD, COLOR_CYAN, COLOR_GREEN, COLOR_RED, COLOR_PURPLE,
     COLOR_TEXT_PRIMARY, COLOR_TEXT_SECONDARY, FONT_SUBTITLE, FONT_BOLD, FONT_BODY
 )
-from .widgets import CardFrame, GlowingButton, StatBadge
+from .widgets import CardFrame, FlatButton, StatBadge
 
 
 class TabAnalytics(tk.Frame):
@@ -36,13 +37,16 @@ class TabAnalytics(tk.Frame):
         self._build_frequency_view()
         self._build_random_walk_view()
 
+    def set_pi_digits(self, pi_str: str):
+        self.update_data(pi_str)
+
     def update_data(self, pi_str: str):
         self.current_pi = pi_str
         self.render_frequency_chart()
         self.render_random_walk()
 
     def _build_frequency_view(self):
-        lbl = tk.Label(self.left_col, text="📊 DIGIT FREQUENCY DISTRIBUTION (0 - 9)", font=FONT_SUBTITLE, fg=COLOR_GOLD, bg=COLOR_BG_CARD)
+        lbl = tk.Label(self.left_col, text="DIGIT FREQUENCY DISTRIBUTION (0 - 9)", font=FONT_SUBTITLE, fg=COLOR_GOLD, bg=COLOR_BG_CARD)
         lbl.pack(anchor="w", pady=(0, 6))
 
         tk.Label(self.left_col, text="Normality Test: Digits 0-9 should appear uniformly with ~10% probability each.", font=FONT_BODY, fg=COLOR_TEXT_SECONDARY, bg=COLOR_BG_CARD).pack(anchor="w", pady=(0, 10))
@@ -55,7 +59,7 @@ class TabAnalytics(tk.Frame):
         self.lbl_stats_summary.pack(anchor="w", pady=6)
 
     def _build_random_walk_view(self):
-        lbl = tk.Label(self.right_col, text="🧭 2D PI RANDOM WALK TRAJECTORY", font=FONT_SUBTITLE, fg=COLOR_CYAN, bg=COLOR_BG_CARD)
+        lbl = tk.Label(self.right_col, text="2D PI RANDOM WALK TRAJECTORY", font=FONT_SUBTITLE, fg=COLOR_CYAN, bg=COLOR_BG_CARD)
         lbl.pack(anchor="w", pady=(0, 6))
 
         tk.Label(self.right_col, text="Maps each decimal digit (0-9) to an angle θ = digit × 36° step.", font=FONT_BODY, fg=COLOR_TEXT_SECONDARY, bg=COLOR_BG_CARD).pack(anchor="w", pady=(0, 10))
@@ -73,7 +77,7 @@ class TabAnalytics(tk.Frame):
         self.slider_steps.set(2000)
         self.slider_steps.pack(side="left", fill="x", expand=True, padx=10)
 
-        GlowingButton(row_walk, text="Redraw", command=self.render_random_walk, bg=COLOR_CYAN, fg="#0F172A", padx=10, pady=2).pack(side="right")
+        FlatButton(row_walk, text="Redraw", command=self.render_random_walk, bg=COLOR_CYAN, fg="#0F172A", padx=12, pady=3, font=("Helvetica", 9, "bold")).pack(side="right")
 
     def render_frequency_chart(self):
         """Draws histogram of digits 0 through 9."""
@@ -105,15 +109,12 @@ class TabAnalytics(tk.Frame):
         for d in range(10):
             count = freqs[str(d)]
             pct = count / total
-            # Scale height (assume max expected ~ 18%)
             bar_h = int(chart_h * (pct / 0.18))
             bx = pad_x + d * (bar_width + 8) + 4
             by = h - pad_y - bar_h
 
             self.canvas_chart.create_rectangle(bx, by, bx + bar_width, h - pad_y, fill=bar_colors[d], outline="")
-            # Digit label
             self.canvas_chart.create_text(bx + bar_width // 2, h - pad_y + 14, text=str(d), fill=COLOR_TEXT_PRIMARY, font=FONT_BOLD)
-            # Count label
             self.canvas_chart.create_text(bx + bar_width // 2, by - 10, text=f"{pct*100:.1f}%", fill=COLOR_TEXT_SECONDARY, font=("Helvetica", 8))
 
         self.lbl_stats_summary.config(text=f"Total Analyzed: {total:,} decimal digits. Distribution is well-balanced across 0-9.")
@@ -132,7 +133,6 @@ class TabAnalytics(tk.Frame):
         w = self.canvas_walk.winfo_width() or 400
         h = self.canvas_walk.winfo_height() or 280
 
-        # Calculate bounding box
         xs = [p[0] for p in points]
         ys = [p[1] for p in points]
         min_x, max_x = min(xs), max(xs)
@@ -145,24 +145,19 @@ class TabAnalytics(tk.Frame):
         scale_y = (h - pad * 2) / range_y
         scale = min(scale_x, scale_y)
 
-        # Center alignment
         mid_x = (min_x + max_x) / 2.0
         mid_y = (min_y + max_y) / 2.0
 
         canvas_pts = []
         for px, py in points:
             cx = w / 2 + (px - mid_x) * scale
-            cy = h / 2 - (py - mid_y) * scale  # Invert Y
+            cy = h / 2 - (py - mid_y) * scale
             canvas_pts.extend([cx, cy])
 
-        # Draw trajectory polyline
         self.canvas_walk.create_line(canvas_pts, fill=COLOR_CYAN, width=1.5, smooth=False)
 
-        # Mark Start (Green) & End (Red)
         if canvas_pts:
-            # Start
             self.canvas_walk.create_oval(canvas_pts[0]-5, canvas_pts[1]-5, canvas_pts[0]+5, canvas_pts[1]+5, fill=COLOR_GREEN, outline="white")
             self.canvas_walk.create_text(canvas_pts[0]+8, canvas_pts[1], text="START", anchor="w", fill=COLOR_GREEN, font=("Helvetica", 8, "bold"))
-            # End
             self.canvas_walk.create_oval(canvas_pts[-2]-5, canvas_pts[-1]-5, canvas_pts[-2]+5, canvas_pts[-1]+5, fill=COLOR_RED, outline="white")
             self.canvas_walk.create_text(canvas_pts[-2]+8, canvas_pts[-1], text="END", anchor="w", fill=COLOR_RED, font=("Helvetica", 8, "bold"))
