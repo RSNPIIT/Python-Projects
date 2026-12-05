@@ -148,6 +148,7 @@ flask_apps/login_app/downloads/
 # Things specific to manim
 # ========================
 media/
+!media/IITG_Film.mp4
 *.ttf
 
 # =========================
