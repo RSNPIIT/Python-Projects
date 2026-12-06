@@ -1,0 +1,18 @@
+{
+  "high_score": 12804,
+  "total_coins": 461,
+  "total_keys": 4,
+  "hoverboards": 8,
+  "star_multiplier": 9,
+  "selected_crew": 0,
+  "selected_board": 0,
+  "selected_biome": 2,
+  "music_enabled": true,
+  "sfx_enabled": true,
+  "upgrades": {
+    "jetpack": 1,
+    "magnet": 1,
+    "sneakers": 1,
+    "multiplier": 1
+  }
+}
