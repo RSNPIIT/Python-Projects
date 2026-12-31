@@ -29,7 +29,14 @@ class HUD:
         self.hitmarker_path = None
         self.display_health_ratio = 1.0
         self.display_shield_ratio = 1.0
-        self.weapon_slot_mix = [1.0, 0.0, 0.0, 0.0]
+        self.weapon_slot_mix = [1.0, 0.0, 0.0, 0.0, 0.0]
+        self.is_crit_hit = False
+        self.audio_status_node = None
+        self.audio_status_np = None
+        self.combo_banner_node = None
+        self.combo_banner_np = None
+        self.overcharge_node = None
+        self.overcharge_np = None
         
         # Sniper Scope Overlay root
         self.scope_root = render2d.attach_new_node("sniper_scope_root")
@@ -166,16 +173,45 @@ class HUD:
         wave_bg.set_depth_write(False)
         wave_bg.set_bin("fixed", 0)
 
-        # Persistent weapon selector makes the 1-4 / scroll-wheel controls visible.
-        slot_names = ("RIFLE", "SHOTGUN", "SNIPER", "PISTOL")
+        # Persistent weapon selector makes the 1-5 / scroll-wheel controls visible.
+        slot_names = ("RIFLE", "SHOTGUN", "SNIPER", "PISTOL", "RAILGUN")
         for index, short_name in enumerate(slot_names):
             slot = TextNode(f"weapon_slot_{index + 1}")
             slot.set_align(TextNode.A_center)
             slot.set_text(f"[{index + 1}] {short_name}")
             slot_np = self.root.attach_new_node(slot)
-            slot_np.set_pos((-0.54 + index * 0.36), 0, -0.72)
-            slot_np.set_scale(0.025)
+            slot_np.set_pos((-0.68 + index * 0.34), 0, -0.72)
+            slot_np.set_scale(0.024)
             self.weapon_slot_nodes.append(slot)
+
+        # Audio Mute / Volume Indicator (Top-Right)
+        self.audio_status_node = TextNode("audio_status")
+        self.audio_status_node.set_align(TextNode.A_right)
+        self.audio_status_node.set_text("AUDIO: ON  [M]")
+        self.audio_status_node.set_text_color(0.45, 0.78, 0.86, 0.88)
+        self.audio_status_np = self.root.attach_new_node(self.audio_status_node)
+        self.audio_status_np.set_pos(1.25, 0, 0.91)
+        self.audio_status_np.set_scale(0.026)
+
+        # Kill-Streak / Combo Banner (Center-Top)
+        self.combo_banner_node = TextNode("combo_banner")
+        self.combo_banner_node.set_align(TextNode.A_center)
+        self.combo_banner_node.set_text("")
+        self.combo_banner_node.set_text_color(1.0, 0.84, 0.18, 1.0)
+        self.combo_banner_np = self.root.attach_new_node(self.combo_banner_node)
+        self.combo_banner_np.set_pos(0, 0, 0.67)
+        self.combo_banner_np.set_scale(0.044)
+        self.combo_banner_np.hide()
+
+        # Overcharge Power-Up Indicator
+        self.overcharge_node = TextNode("overcharge_banner")
+        self.overcharge_node.set_align(TextNode.A_center)
+        self.overcharge_node.set_text("")
+        self.overcharge_node.set_text_color(1.0, 0.76, 0.12, 1.0)
+        self.overcharge_np = self.root.attach_new_node(self.overcharge_node)
+        self.overcharge_np.set_pos(0, 0, 0.82)
+        self.overcharge_np.set_scale(0.036)
+        self.overcharge_np.hide()
 
         # Deploy Shield Alert
         self.shield_alert_node = TextNode("shield_alert")
@@ -241,23 +277,30 @@ class HUD:
         self.flash_np.set_color(Vec4(0.9, 0.0, 0.0, 0.0))
         self.flash_np.set_transparency(True)
 
-    def trigger_hitmarker(self, is_kill=False):
-        self.hitmarker_timer = 0.14
+    def trigger_hitmarker(self, is_kill=False, is_crit=False):
+        self.hitmarker_timer = 0.16 if (is_kill or is_crit) else 0.14
         self.is_kill_hit = is_kill
+        self.is_crit_hit = is_crit
         if self.hitmarker_path:
             self.hitmarker_path.remove_node()
 
         lines = LineSegs()
-        lines.set_thickness(2.8)
-        lines.set_color(Vec4(1.0, 0.1, 0.1, 1.0) if is_kill else Vec4(1.0, 1.0, 1.0, 1.0))
-        d1, d2 = 0.012, 0.026
+        lines.set_thickness(3.2 if (is_kill or is_crit) else 2.6)
+        if is_crit:
+            color = Vec4(1.0, 0.84, 0.12, 1.0)  # Gold headshot crit
+        elif is_kill:
+            color = Vec4(1.0, 0.12, 0.12, 1.0)  # Crimson elimination
+        else:
+            color = Vec4(1.0, 1.0, 1.0, 1.0)
+        lines.set_color(color)
+        d1, d2 = 0.012, 0.028 if is_crit else 0.026
         lines.move_to(d1, 0, d1); lines.draw_to(d2, 0, d2)
         lines.move_to(-d1, 0, d1); lines.draw_to(-d2, 0, d2)
         lines.move_to(d1, 0, -d1); lines.draw_to(d2, 0, -d2)
         lines.move_to(-d1, 0, -d1); lines.draw_to(-d2, 0, -d2)
         self.hitmarker_path = self.hitmarker_root.attach_new_node(lines.create())
         self.hitmarker_path.set_transparency(True)
-        self.hitmarker_path.set_scale(1.35)
+        self.hitmarker_path.set_scale(1.45 if is_crit else 1.35)
 
     def trigger_damage_flash(self):
         self.damage_flash_timer = 0.35
@@ -336,10 +379,37 @@ class HUD:
         else:
             self.shield_alert_np.hide()
             
-        # Weapon details
-        inspect_badge = " [INSPECTING]" if current_weapon.is_inspecting else ""
-        reload_badge = " [RELOADING...]" if current_weapon.is_reloading else ""
-        self.weapon_name_node.set_text(f"{current_weapon.name.upper()}{inspect_badge}{reload_badge}")
+        # Weapon details + fire mode badge
+        mode_tag = f" [{current_weapon.current_fire_mode()}]" if hasattr(current_weapon, "current_fire_mode") else ""
+        inspect_badge = " [INSPECT]" if current_weapon.is_inspecting else ""
+        reload_badge = " [RELOADING]" if current_weapon.is_reloading else ""
+        self.weapon_name_node.set_text(f"{current_weapon.name.upper()}{mode_tag}{inspect_badge}{reload_badge}")
+
+        # Audio status indicator
+        if hasattr(player.app, "sound_mgr") and player.app.sound_mgr is not None:
+            sm = player.app.sound_mgr
+            if sm.muted or sm.master_volume <= 0.0:
+                self.audio_status_node.set_text("AUDIO: MUTED  [M]")
+                self.audio_status_node.set_text_color(1.0, 0.42, 0.32, 0.96)
+            else:
+                self.audio_status_node.set_text(f"AUDIO: {int(round(sm.master_volume * 100))}%  [M]")
+                self.audio_status_node.set_text_color(0.42, 0.80, 0.88, 0.85)
+
+        # Combo / Kill-streak banner
+        if getattr(player, "combo_count", 0) >= 2 and getattr(player, "combo_timer", 0.0) > 0.0:
+            c = player.combo_count
+            label = {2: "DOUBLE KILL", 3: "TRIPLE KILL", 4: "QUAD KILL"}.get(c, f"{c}x UNSTOPPABLE")
+            self.combo_banner_node.set_text(f"// {label} //")
+            self.combo_banner_np.show()
+        else:
+            self.combo_banner_np.hide()
+
+        # Overcharge boost indicator
+        if getattr(player, "overcharge_timer", 0.0) > 0.0:
+            self.overcharge_node.set_text(f"[ OVERCHARGE 1.5X DMG: {player.overcharge_timer:.1f}s ]")
+            self.overcharge_np.show()
+        else:
+            self.overcharge_np.hide()
         self.ammo_text_node.set_text(f"{current_weapon.current_ammo} / {current_weapon.reserve_ammo}")
         ammo_ratio = current_weapon.current_ammo / max(1, current_weapon.mag_size)
         if ammo_ratio <= 0.15:
