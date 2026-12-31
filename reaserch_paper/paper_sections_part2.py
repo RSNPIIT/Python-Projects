@@ -578,6 +578,8 @@ def get_part2_html(fig_uri) -> str:
   <li>D. Gottesman, &ldquo;The Heisenberg representation of quantum computers,&rdquo; in <i>Proc. XXII Int. Colloq. Group Theor. Methods Phys.</i>, Hobart, Australia, 1998, pp. 32&ndash;43.</li>
 </ol>
 
+</div>
+<div class="ieee-body end-page-wrap">
 <!-- ===================== BIBLIOGRAPHY ===================== -->
 <h2 id="sec-bib">Bibliography</h2>
 
@@ -595,4 +597,10 @@ def get_part2_html(fig_uri) -> str:
   <li>C. H. Papadimitriou, <i>Computational Complexity</i>. Reading, MA, USA: Addison-Wesley, 1994.</li>
   <li>O. Goldreich, <i>Computational Complexity: A Conceptual Perspective</i>. Cambridge, U.K.: Cambridge Univ. Press, 2008.</li>
 </ul>
+
+<div class="thankyou-section">
+  <div class="thankyou-rule"></div>
+  <div class="thankyou-en">Thank You</div>
+  <div class="thankyou-bn">ধন্যবাদ</div>
+</div>
 """
