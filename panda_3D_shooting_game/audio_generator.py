@@ -261,6 +261,47 @@ def gen_ui_hover():
         samples.append(sample)
     return samples
 
+def gen_railgun_shot():
+    """High-energy electromagnetic plasma railgun discharge."""
+    duration = 0.42
+    num_samples = int(duration * SAMPLE_RATE)
+    samples = []
+    for i in range(num_samples):
+        t = i / SAMPLE_RATE
+        env = math.exp(-7.5 * t)
+        sweep = 1600.0 * math.exp(-9.0 * t) + 140.0
+        beam = math.sin(2 * math.pi * sweep * t) * 0.55
+        sub = math.sin(2 * math.pi * 95.0 * t) * math.exp(-10.0 * t) * 0.45
+        crackle = (random.random() - 0.5) * 0.35 * math.exp(-14.0 * t)
+        samples.append((beam + sub + crackle) * env * 0.9)
+    return samples
+
+def gen_crit_hit():
+    """Crisp metallic dual-chime for headshot / critical hit."""
+    duration = 0.14
+    num_samples = int(duration * SAMPLE_RATE)
+    samples = []
+    for i in range(num_samples):
+        t = i / SAMPLE_RATE
+        env = math.exp(-26.0 * t)
+        ping = math.sin(2 * math.pi * 2200.0 * t) * 0.55 + math.sin(2 * math.pi * 3300.0 * t) * 0.35
+        samples.append(ping * env * 0.75)
+    return samples
+
+def gen_jumppad():
+    """Ascending pneumatic cyber launch pad whoosh."""
+    duration = 0.34
+    num_samples = int(duration * SAMPLE_RATE)
+    samples = []
+    for i in range(num_samples):
+        t = i / SAMPLE_RATE
+        env = math.sin(math.pi * min(1.0, t / duration)) * math.exp(-2.2 * t)
+        freq = 220.0 + 980.0 * (t / duration) ** 1.3
+        tone = math.sin(2 * math.pi * freq * t) * 0.6
+        air = (random.random() - 0.5) * 0.25
+        samples.append((tone + air) * env * 0.8)
+    return samples
+
 def generate_all_sounds(target_dir):
     """Generates all game sounds into target_dir."""
     ensure_sound_dir(target_dir)
@@ -269,12 +310,15 @@ def generate_all_sounds(target_dir):
         "ar.wav": gen_ar_shot(),
         "shotgun.wav": gen_shotgun_shot(),
         "sniper.wav": gen_sniper_shot(),
+        "railgun.wav": gen_railgun_shot(),
         "reload.wav": gen_reload_sound(),
         "inspect.wav": gen_inspect_sound(),
         "hitmarker.wav": gen_hitmarker(),
+        "crit_hit.wav": gen_crit_hit(),
         "explosion.wav": gen_explosion(),
         "footstep.wav": gen_footstep(),
         "pickup.wav": gen_pickup(),
+        "jumppad.wav": gen_jumppad(),
         "voice_kill.wav": gen_voice_callout("kill"),
         "voice_wave.wav": gen_voice_callout("wave"),
         "voice_reload.wav": gen_voice_callout("reload"),
