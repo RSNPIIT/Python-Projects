@@ -1,0 +1,9 @@
+{
+  "muted": true,
+  "master_volume": 0.85,
+  "sfx_volume": 0.9,
+  "voice_volume": 0.8,
+  "ui_volume": 0.7,
+  "sens_idx": 1,
+  "fov_idx": 1
+}
