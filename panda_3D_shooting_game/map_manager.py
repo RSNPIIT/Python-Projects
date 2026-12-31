@@ -48,14 +48,14 @@ class ExplosiveBarrel:
     def get_pos(self):
         return self.root.get_pos()
 
-    def take_damage(self, dmg, all_enemies, player):
+    def take_damage(self, dmg, all_enemies, player, all_barrels=None):
         if self.is_destroyed:
             return
         self.health -= dmg
         if self.health <= 0:
-            self.explode(all_enemies, player)
+            self.explode(all_enemies, player, all_barrels=all_barrels)
 
-    def explode(self, all_enemies, player):
+    def explode(self, all_enemies, player, all_barrels=None):
         if self.is_destroyed:
             return
         self.is_destroyed = True
@@ -72,11 +72,20 @@ class ExplosiveBarrel:
                 if dist <= self.blast_radius:
                     falloff = max(0.2, 1.0 - (dist / self.blast_radius))
                     enemy.take_damage(self.blast_damage * falloff)
+
+        # Chain-reaction detonation of nearby barrels
+        if all_barrels:
+            for other in all_barrels:
+                if other is not self and not other.is_destroyed:
+                    if (other.get_pos() - b_pos).length() <= self.blast_radius * 0.95:
+                        other.explode(all_enemies, player, all_barrels=all_barrels)
                     
         p_dist = (player.get_pos() - b_pos).length()
+        if hasattr(player, 'add_screen_shake') and p_dist < 28.0:
+            player.add_screen_shake(max(0.25, 1.0 - p_dist / 28.0))
         if p_dist <= self.blast_radius:
-            falloff = max(0.2, 1.0 - (p_dist / self.blast_radius))
-            player.take_damage(self.blast_damage * falloff * 0.7)
+            falloff = max(0.2, 1.0 - (dist / self.blast_radius) if 'dist' in locals() else (1.0 - p_dist / self.blast_radius))
+            player.take_damage(self.blast_damage * max(0.2, 1.0 - p_dist / self.blast_radius) * 0.7)
             
         self.root.remove_node()
 
@@ -148,7 +157,12 @@ class PickupCrate:
         self.root.set_pos(self.pos)
         
         # High-tech glowing supply crate
-        color = Vec4(0.1, 1.0, 0.4, 0.9) if kind == "health" else Vec4(0.0, 0.85, 1.0, 0.9)
+        if kind == "health":
+            color = Vec4(0.1, 1.0, 0.4, 0.9)
+        elif kind == "overcharge":
+            color = Vec4(1.0, 0.75, 0.1, 0.95)
+        else:
+            color = Vec4(0.0, 0.85, 1.0, 0.9)
         crate = make_cube(0.7, 0.7, 0.7, color)
         crate.reparent_to(self.root)
         
@@ -179,6 +193,10 @@ class PickupCrate:
             elif self.kind == "ammo":
                 player.add_ammo()
                 collected = True
+            elif self.kind == "overcharge":
+                player.overcharge_timer = 12.0
+                player.shield = player.max_shield
+                collected = True
                 
             if collected:
                 self.is_active = False
@@ -186,6 +204,56 @@ class PickupCrate:
                 self.root.hide()
                 if self.sound_mgr and 'pickup' in self.sound_mgr:
                     self.sound_mgr['pickup'].play()
+
+
+# ==============================================================================
+# DYNAMIC MAP ELEMENT: CYBER JUMP PAD
+# ==============================================================================
+class JumpPad:
+    def __init__(self, render, pos, launch_vel=16.5, particle_mgr=None, sound_mgr=None):
+        self.render = render
+        self.pos = Vec3(pos)
+        self.launch_vel = launch_vel
+        self.particle_mgr = particle_mgr
+        self.sound_mgr = sound_mgr
+        self.cooldown = 0.0
+
+        self.root = render.attach_new_node("jump_pad")
+        self.root.set_pos(self.pos)
+
+        base = make_cylinder(1.35, 0.16, 16, Vec4(0.12, 0.16, 0.22, 1.0))
+        base.reparent_to(self.root)
+        base.set_pos(0, 0, 0.08)
+
+        self.ring = make_cylinder(1.05, 0.08, 16, Vec4(0.05, 0.92, 1.0, 1.0))
+        self.ring.reparent_to(self.root)
+        self.ring.set_pos(0, 0, 0.18)
+
+    def update(self, dt, current_time, player):
+        if self.cooldown > 0.0:
+            self.cooldown -= dt
+        pulse = 0.92 + 0.12 * math.sin(current_time * 6.0)
+        self.ring.set_scale(pulse, pulse, 1.0)
+        self.ring.set_z(0.18 + 0.04 * math.sin(current_time * 6.0))
+
+        if self.cooldown <= 0.0 and player is not None:
+            p = player.get_pos()
+            d_xy = math.hypot(p.x - self.pos.x, p.y - self.pos.y)
+            if d_xy <= 1.35 and abs(p.z - self.pos.z) <= 0.85:
+                player.vel.z = self.launch_vel
+                player.is_grounded = False
+                self.cooldown = 0.45
+                if hasattr(player, 'add_screen_shake'):
+                    player.add_screen_shake(0.32)
+                if self.particle_mgr:
+                    self.particle_mgr.spawn_impact_sparks(
+                        self.pos + Vec3(0, 0, 0.25),
+                        Vec3(0, 0, 1),
+                        count=12,
+                        color=Vec4(0.1, 0.95, 1.0, 1.0),
+                    )
+                if self.sound_mgr and 'jumppad' in self.sound_mgr:
+                    self.sound_mgr['jumppad'].play()
 
 
 # ==============================================================================
@@ -201,6 +269,7 @@ class MapManager:
         self.barrels = []
         self.moving_platforms = []
         self.pickups = []
+        self.jump_pads = []
         self.obstacles = []  # list of AABB dicts
         self.spawn_points = []
         self.lights = []
@@ -372,8 +441,14 @@ class MapManager:
         for pos in barrel_positions:
             self.barrels.append(ExplosiveBarrel(self.map_root, pos, self.particle_mgr, self.sound_mgr, b_tex))
             
-        # Pickups
+        # Pickups (Health, Ammo & Golden Overcharge)
         self.pickups.append(PickupCrate(self.map_root, Vec3(-18, 8, 0.8), "health", self.sound_mgr))
+        self.pickups.append(PickupCrate(self.map_root, Vec3(0, 0, 3.4), "overcharge", self.sound_mgr))
+
+        # Dynamic Cyber Jump Pads (launch player to high ground / sniper towers)
+        self.jump_pads.append(JumpPad(self.map_root, Vec3(-24, 24, 0.0), 16.5, self.particle_mgr, self.sound_mgr))
+        self.jump_pads.append(JumpPad(self.map_root, Vec3(24, -24, 0.0), 16.5, self.particle_mgr, self.sound_mgr))
+        self.jump_pads.append(JumpPad(self.map_root, Vec3(-10, -14, 0.0), 14.5, self.particle_mgr, self.sound_mgr))
         self.pickups.append(PickupCrate(self.map_root, Vec3(18, -6, 0.8), "health", self.sound_mgr))
         self.pickups.append(PickupCrate(self.map_root, Vec3(0, 0, 3.4), "ammo", self.sound_mgr))
         self.pickups.append(PickupCrate(self.map_root, Vec3(-32, 32, 5.8), "ammo", self.sound_mgr))
@@ -458,10 +533,15 @@ class MapManager:
         for pos in barrel_positions:
             self.barrels.append(ExplosiveBarrel(self.map_root, pos, self.particle_mgr, self.sound_mgr, b_tex))
             
-        # Pickups
+        # Pickups (Health, Ammo & Overcharge)
         self.pickups.append(PickupCrate(self.map_root, Vec3(0, 0, 3.0), "health", self.sound_mgr))
         self.pickups.append(PickupCrate(self.map_root, Vec3(-22, -22, 1.0), "ammo", self.sound_mgr))
         self.pickups.append(PickupCrate(self.map_root, Vec3(22, 22, 1.0), "ammo", self.sound_mgr))
+        self.pickups.append(PickupCrate(self.map_root, Vec3(0, 20, 1.0), "overcharge", self.sound_mgr))
+
+        # Dynamic Cyber Jump Pads
+        self.jump_pads.append(JumpPad(self.map_root, Vec3(-14, -14, 0.0), 15.5, self.particle_mgr, self.sound_mgr))
+        self.jump_pads.append(JumpPad(self.map_root, Vec3(14, 14, 0.0), 15.5, self.particle_mgr, self.sound_mgr))
         
         self.spawn_points = [
             Vec3(-35, 35, 0.5), Vec3(35, 35, 0.5),
@@ -499,6 +579,9 @@ class MapManager:
                 
         for pk in self.pickups:
             pk.update(dt, current_time, player)
+
+        for jp in self.jump_pads:
+            jp.update(dt, current_time, player)
             
     def animate_environment(self, dt, current_time):
         if self.searchlight:
@@ -581,6 +664,10 @@ class MapManager:
         for pk in self.pickups:
             pk.root.remove_node()
         self.pickups.clear()
+
+        for jp in self.jump_pads:
+            jp.root.remove_node()
+        self.jump_pads.clear()
         
         self.obstacles.clear()
         self.spawn_points.clear()
