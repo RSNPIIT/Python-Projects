@@ -153,6 +153,7 @@ flask_apps/login_app/downloads/
 !media/IITG_Film.mp4
 !media/UC_MADS_Film.mp4
 !media/IITG_MTech_RAI.mp4
+!reaserch_paper/Redefining_Tractability_BQP_P_vs_NP_IEEE.html
 *.ttf
 
 # =========================
