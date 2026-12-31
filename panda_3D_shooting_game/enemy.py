@@ -36,6 +36,14 @@ class Enemy:
             self.fire_rate = 1.2
             self.base_accuracy = 0.40
             self.color_theme = Vec4(0.85, 0.25, 0.1, 1.0) # Crimson
+        elif enemy_type == "juggernaut":
+            self.max_health = 185.0
+            self.speed = 3.2
+            self.damage = 18.0
+            self.attack_range = 24.0
+            self.fire_rate = 0.55
+            self.base_accuracy = 0.45
+            self.color_theme = Vec4(0.85, 0.60, 0.12, 1.0) # Armored Gold-Amber
         elif enemy_type == "sniper":
             self.max_health = 50.0
             self.speed = 3.5
@@ -78,6 +86,9 @@ class Enemy:
         
         self.build_model()
         self.build_health_bar()
+        if self.enemy_type == "juggernaut":
+            self.body_root.set_scale(1.24, 1.24, 1.22)
+            self.hp_bar_root.set_z(2.85)
 
     def build_model(self):
         # Pelvis / Lower body
@@ -360,7 +371,9 @@ class EnemyManager:
             sp = random.choice(spawn_points) + Vec3(random.uniform(-2, 2), random.uniform(-2, 2), 0)
             
             r = random.random()
-            if wave_num >= 3 and r < 0.25:
+            if wave_num >= 3 and i == 0:
+                etype = "juggernaut"
+            elif wave_num >= 3 and r < 0.25:
                 etype = "sniper"
             elif r < 0.55:
                 etype = "rusher"
