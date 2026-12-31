@@ -35,6 +35,11 @@ class Weapon:
         self.pellets = 1
         self.spread = 0.02
         self.range = 200.0
+        self.crit_multiplier = 2.0
+        self.piercing = False
+        self.tracer_color = Vec4(1.0, 0.85, 0.3, 1.0)
+        self.fire_modes = ["AUTO"]
+        self.fire_mode_idx = 0
         
         # Recoil configuration
         self.recoil_kick_z = 0.04
@@ -148,6 +153,22 @@ class Weapon:
         if self.reload_sound:
             self.reload_sound.play()
         return True
+
+    def current_fire_mode(self):
+        if not self.fire_modes:
+            return "AUTO" if self.is_automatic else "SEMI"
+        return self.fire_modes[self.fire_mode_idx % len(self.fire_modes)]
+
+    def cycle_fire_mode(self):
+        if len(self.fire_modes) <= 1:
+            return self.current_fire_mode()
+        self.fire_mode_idx = (self.fire_mode_idx + 1) % len(self.fire_modes)
+        self.on_fire_mode_changed(self.current_fire_mode())
+        return self.current_fire_mode()
+
+    def on_fire_mode_changed(self, mode):
+        """Override in subclasses to adjust weapon behavior per fire mode."""
+        pass
 
     def finish_reload(self):
         needed = self.mag_size - self.current_ammo
@@ -554,3 +575,92 @@ class SniperRifle(Weapon):
             self.root.hide()
         else:
             self.root.show()
+
+
+# ==============================================================================
+# WEAPON 5: PLASMA RAILGUN (Electromagnetic Piercing Beam Cannon)
+# ==============================================================================
+class PlasmaRailgun(Weapon):
+    def __init__(self, app, camera):
+        super().__init__("Plasma Railgun", app, camera)
+        self.damage = 135
+        self.mag_size = 6
+        self.current_ammo = 6
+        self.reserve_ammo = 24
+        self.fire_rate = 0.88
+        self.is_automatic = False
+        self.pellets = 1
+        self.spread = 0.002
+        self.range = 240.0
+        self.piercing = True
+        self.crit_multiplier = 2.2
+        self.tracer_color = Vec4(0.1, 0.95, 1.0, 1.0)
+        self.fire_modes = ["PIERCE", "OVERDRIVE"]
+        self.fire_mode_idx = 0
+        self.recoil_kick_z = 0.075
+        self.recoil_kick_y = -0.12
+        self.recoil_pitch = 6.2
+        self.cam_recoil_pitch = 2.2
+        self.cam_recoil_yaw = 0.25
+        self.ads_pos = Vec3(0.0, 0.42, -0.155)
+        self.ads_fov = 42.0
+        self.reload_duration = 2.0
+
+        # Cyan plasma muzzle light
+        if self.muzzle_light:
+            self.muzzle_light.node().set_color(Vec4(0.1, 0.9, 1.0, 1.0))
+        if hasattr(self, "flash_mesh") and self.flash_mesh:
+            self.flash_mesh.set_color(Vec4(0.15, 0.95, 1.0, 1.0))
+
+    def on_fire_mode_changed(self, mode):
+        if mode == "OVERDRIVE":
+            self.damage = 175
+            self.fire_rate = 1.25
+            self.tracer_color = Vec4(0.95, 0.25, 1.0, 1.0)
+        else:
+            self.damage = 135
+            self.fire_rate = 0.88
+            self.tracer_color = Vec4(0.1, 0.95, 1.0, 1.0)
+
+    def build_model(self):
+        # Sleek Carbon-Titanium Receiver
+        body = make_cube(0.075, 0.46, 0.10, Vec4(0.14, 0.16, 0.20, 1.0))
+        body.reparent_to(self.root)
+        body.set_pos(0, 0.06, -0.01)
+        if self.gun_tex:
+            body.set_texture(self.gun_tex)
+
+        # Dual Parallel Electromagnetic Rails
+        rail_l = make_cube(0.018, 0.54, 0.032, Vec4(0.22, 0.26, 0.32, 1.0))
+        rail_l.reparent_to(self.root)
+        rail_l.set_pos(-0.026, 0.46, 0.02)
+
+        rail_r = make_cube(0.018, 0.54, 0.032, Vec4(0.22, 0.26, 0.32, 1.0))
+        rail_r.reparent_to(self.root)
+        rail_r.set_pos(0.026, 0.46, 0.02)
+
+        # Glowing Cyan Plasma Core & Accelerator Coils
+        core = make_cube(0.022, 0.50, 0.018, Vec4(0.08, 0.95, 1.0, 1.0))
+        core.reparent_to(self.root)
+        core.set_pos(0, 0.44, 0.02)
+
+        for cy in (0.28, 0.42, 0.56, 0.68):
+            coil = make_cube(0.082, 0.026, 0.056, Vec4(0.05, 0.78, 0.96, 1.0))
+            coil.reparent_to(self.root)
+            coil.set_pos(0, cy, 0.02)
+
+        # Holographic Rail Sight
+        sight_frame = make_cube(0.05, 0.08, 0.045, Vec4(0.10, 0.12, 0.15, 1.0))
+        sight_frame.reparent_to(self.root)
+        sight_frame.set_pos(0, 0.02, 0.068)
+        holo = make_cube(0.026, 0.008, 0.026, Vec4(0.1, 0.95, 1.0, 0.85))
+        holo.reparent_to(self.root)
+        holo.set_pos(0, 0.02, 0.072)
+
+        # Energy Cell Magazine
+        cell = make_cube(0.045, 0.12, 0.09, Vec4(0.05, 0.82, 0.98, 1.0))
+        cell.reparent_to(self.root)
+        cell.set_pos(0, 0.12, -0.09)
+
+        self.muzzle_node = self.root.attach_new_node("muzzle_pos")
+        self.muzzle_node.set_pos(0, 0.76, 0.02)
