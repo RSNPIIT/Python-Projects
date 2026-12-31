@@ -1,0 +1,51 @@
+# L4 Enterprise Software Testing Pipeline — Quality Gate & SLA Contract
+version: "1.0"
+workspace_root: "/Users/ramrupsatpati/Desktop/Python"
+
+levels:
+  L0:
+    name: "Static & Artifact Integrity"
+    marker: "l0"
+    required_pass_rate: 100.0
+    description: "Python bytecode compilation, AST hygiene, JSON/YAML validity, C++/PDF/Blender artifact checks."
+  L1:
+    name: "Deterministic Unit Verification"
+    marker: "l1"
+    required_pass_rate: 100.0
+    description: "Isolated core logic unit tests across games, math, statistics, and data engines."
+  L2:
+    name: "Integration & FFI Contracts"
+    marker: "l2"
+    required_pass_rate: 100.0
+    description: "Cross-module pipelines, C++ ctypes ABI, persistence round-trips, and statistical workflows."
+  L3:
+    name: "Property-Based & Fuzz Testing"
+    marker: "l3"
+    required_pass_rate: 100.0
+    description: "Hypothesis invariant proofs and multi-thousand-step randomized engine fuzzing."
+  L4:
+    name: "Performance SLAs, Soak & Native Gates"
+    marker: "l4"
+    required_pass_rate: 100.0
+    description: "Hard latency/throughput SLAs, memory leak guards, seeded determinism, and native test orchestration."
+
+sla_budgets_ms:
+  subway_cpp_1000_ticks_max_ms: 250.0
+  chudnovsky_1000_digits_max_ms: 250.0
+  game_2048_1000_moves_max_ms: 500.0
+  chess_depth2_search_max_ms: 2500.0
+  minesweeper_100_boards_max_ms: 500.0
+  causal_dgp_5000_rows_max_ms: 500.0
+
+soak_limits:
+  subway_fuzz_ticks: 3000
+  max_memory_growth_mb: 25.0
+
+excluded_dirs:
+  - "venv"
+  - ".git"
+  - "__pycache__"
+  - ".pytest_cache"
+  - "node_modules"
+  - "media"
+  - "pytest_pipeline/reports"

@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "python-workspace-l4-pipeline"
+version = "1.0.0"
+description = "Enterprise L4 Multi-Layer Pytest Software Testing & Quality Gate Pipeline"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+junit_family = "xunit1"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "--tb=short",
+    "--timeout=60",
+]
+markers = [
+    "l0: Level 0 — Static syntax, AST hygiene, config & artifact integrity",
+    "l1: Level 1 — Deterministic isolated unit tests",
+    "l2: Level 2 — Cross-module integration & C++/FFI ABI contracts",
+    "l3: Level 3 — Property-based (Hypothesis) & randomized fuzz testing",
+    "l4: Level 4 — Performance SLAs, soak stability, determinism & native suite gates",
+    "slow: Tests taking longer than 2 seconds",
+    "native_cpp: Tests exercising compiled C/C++ shared libraries via ctypes",
+    "project_2048: 2048 game suite",
+    "project_chess: Chess engine & modern chess suites",
+    "project_chudnovsky: Chudnovsky Pi calculator suite",
+    "project_tetris: Reimagined Tetris suite",
+    "project_minesweeper: Minesweeper suite",
+    "project_arcade: Kapman & Bubble Blast suites",
+    "project_subway: Subway Surfers C++/Python suite",
+    "project_causal: AB Causal Lab suite",
+    "project_econometrics: Econometric Forecast Engine suite",
+    "project_workspace: Workspace-wide static/artifact checks",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning:pygame.*",
+    "ignore::PendingDeprecationWarning",
+]

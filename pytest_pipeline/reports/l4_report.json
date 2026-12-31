@@ -1,0 +1,576 @@
+{
+  "pipeline_version": "1.0.0",
+  "timestamp_epoch": 1798721072,
+  "workspace_root": "/Users/ramrupsatpati/Desktop/Python",
+  "exit_status": 0,
+  "duration_s": 4.636,
+  "totals": {
+    "total": 50,
+    "passed": 50,
+    "failed": 0,
+    "skipped": 0,
+    "pass_rate": 100.0,
+    "overall_gate": "PASS"
+  },
+  "levels": {
+    "L0": {
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate": 100.0,
+      "duration_ms": 1626.7,
+      "gate_status": "PASS"
+    },
+    "L1": {
+      "total": 18,
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate": 100.0,
+      "duration_ms": 128.72,
+      "gate_status": "PASS"
+    },
+    "L2": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate": 100.0,
+      "duration_ms": 951.26,
+      "gate_status": "PASS"
+    },
+    "L3": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate": 100.0,
+      "duration_ms": 126.23,
+      "gate_status": "PASS"
+    },
+    "L4": {
+      "total": 12,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pass_rate": 100.0,
+      "duration_ms": 1321.79,
+      "gate_status": "PASS"
+    }
+  },
+  "tests": [
+    {
+      "nodeid": "tests/l0_static/test_assets_and_artifacts.py::test_all_json_files_valid",
+      "name": "test_all_json_files_valid",
+      "level": "L0",
+      "project": "workspace",
+      "outcome": "passed",
+      "duration_ms": 190.905,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l0_static/test_assets_and_artifacts.py::test_all_yaml_files_valid",
+      "name": "test_all_yaml_files_valid",
+      "level": "L0",
+      "project": "workspace",
+      "outcome": "passed",
+      "duration_ms": 257.179,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l0_static/test_assets_and_artifacts.py::test_subway_surfers_dylib_loadable",
+      "name": "test_subway_surfers_dylib_loadable",
+      "level": "L0",
+      "project": "workspace",
+      "outcome": "passed",
+      "duration_ms": 2.358,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l0_static/test_assets_and_artifacts.py::test_blender_artifacts_present_and_nonempty",
+      "name": "test_blender_artifacts_present_and_nonempty",
+      "level": "L0",
+      "project": "workspace",
+      "outcome": "passed",
+      "duration_ms": 0.496,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l0_static/test_assets_and_artifacts.py::test_research_paper_pdf_and_figures_integrity",
+      "name": "test_research_paper_pdf_and_figures_integrity",
+      "level": "L0",
+      "project": "workspace",
+      "outcome": "passed",
+      "duration_ms": 17.954,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l0_static/test_syntax_and_ast.py::test_workspace_has_python_sources",
+      "name": "test_workspace_has_python_sources",
+      "level": "L0",
+      "project": "workspace",
+      "outcome": "passed",
+      "duration_ms": 245.737,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l0_static/test_syntax_and_ast.py::test_all_python_files_compile_cleanly",
+      "name": "test_all_python_files_compile_cleanly",
+      "level": "L0",
+      "project": "workspace",
+      "outcome": "passed",
+      "duration_ms": 406.156,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l0_static/test_syntax_and_ast.py::test_no_unresolved_git_merge_markers",
+      "name": "test_no_unresolved_git_merge_markers",
+      "level": "L0",
+      "project": "workspace",
+      "outcome": "passed",
+      "duration_ms": 256.32,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l0_static/test_syntax_and_ast.py::test_no_hardcoded_high_risk_secrets",
+      "name": "test_no_hardcoded_high_risk_secrets",
+      "level": "L0",
+      "project": "workspace",
+      "outcome": "passed",
+      "duration_ms": 249.403,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l0_static/test_syntax_and_ast.py::test_blender_scripts_contain_required_bilingual_landmarks",
+      "name": "test_blender_scripts_contain_required_bilingual_landmarks",
+      "level": "L0",
+      "project": "workspace",
+      "outcome": "passed",
+      "duration_ms": 0.197,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l1_unit/test_2048_unit.py::test_2048_initial_board_has_two_tiles",
+      "name": "test_2048_initial_board_has_two_tiles",
+      "level": "L1",
+      "project": "2048",
+      "outcome": "passed",
+      "duration_ms": 99.171,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l1_unit/test_2048_unit.py::test_2048_merge_and_score_calculation",
+      "name": "test_2048_merge_and_score_calculation",
+      "level": "L1",
+      "project": "2048",
+      "outcome": "passed",
+      "duration_ms": 0.841,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l1_unit/test_2048_unit.py::test_2048_undo_restores_exact_grid_and_score",
+      "name": "test_2048_undo_restores_exact_grid_and_score",
+      "level": "L1",
+      "project": "2048",
+      "outcome": "passed",
+      "duration_ms": 0.684,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l1_unit/test_arcade_games_unit.py::test_kapman_maze_pellets_and_passability",
+      "name": "test_kapman_maze_pellets_and_passability",
+      "level": "L1",
+      "project": "arcade",
+      "outcome": "passed",
+      "duration_ms": 1.329,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l1_unit/test_arcade_games_unit.py::test_bubble_blast_grid_geometry_and_neighbors",
+      "name": "test_bubble_blast_grid_geometry_and_neighbors",
+      "level": "L1",
+      "project": "arcade",
+      "outcome": "passed",
+      "duration_ms": 1.312,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l1_unit/test_chess_unit.py::test_chess_engine_opening_has_20_legal_moves",
+      "name": "test_chess_engine_opening_has_20_legal_moves",
+      "level": "L1",
+      "project": "chess",
+      "outcome": "passed",
+      "duration_ms": 1.309,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l1_unit/test_chess_unit.py::test_modern_chess_initial_position_and_legal_moves",
+      "name": "test_modern_chess_initial_position_and_legal_moves",
+      "level": "L1",
+      "project": "chess",
+      "outcome": "passed",
+      "duration_ms": 1.903,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l1_unit/test_chess_unit.py::test_modern_chess_clone_is_independent",
+      "name": "test_modern_chess_clone_is_independent",
+      "level": "L1",
+      "project": "chess",
+      "outcome": "passed",
+      "duration_ms": 0.86,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l1_unit/test_chudnovsky_unit.py::test_chudnovsky_fast_matches_reference_50_digits",
+      "name": "test_chudnovsky_fast_matches_reference_50_digits",
+      "level": "L1",
+      "project": "chudnovsky",
+      "outcome": "passed",
+      "duration_ms": 1.941,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l1_unit/test_chudnovsky_unit.py::test_chudnovsky_classic_agrees_with_fast",
+      "name": "test_chudnovsky_classic_agrees_with_fast",
+      "level": "L1",
+      "project": "chudnovsky",
+      "outcome": "passed",
+      "duration_ms": 1.058,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l1_unit/test_chudnovsky_unit.py::test_historical_algorithms_converge_to_pi",
+      "name": "test_historical_algorithms_converge_to_pi",
+      "level": "L1",
+      "project": "chudnovsky",
+      "outcome": "passed",
+      "duration_ms": 1.114,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l1_unit/test_chudnovsky_unit.py::test_pi_analyzer_search_and_frequency",
+      "name": "test_pi_analyzer_search_and_frequency",
+      "level": "L1",
+      "project": "chudnovsky",
+      "outcome": "passed",
+      "duration_ms": 1.093,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l1_unit/test_minesweeper_unit.py::test_minesweeper_safe_first_click_never_hits_mine",
+      "name": "test_minesweeper_safe_first_click_never_hits_mine",
+      "level": "L1",
+      "project": "minesweeper",
+      "outcome": "passed",
+      "duration_ms": 2.275,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l1_unit/test_minesweeper_unit.py::test_minesweeper_reset_clears_state",
+      "name": "test_minesweeper_reset_clears_state",
+      "level": "L1",
+      "project": "minesweeper",
+      "outcome": "passed",
+      "duration_ms": 1.255,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l1_unit/test_science_data_unit.py::test_causal_dgp_reproducibility_and_schema",
+      "name": "test_causal_dgp_reproducibility_and_schema",
+      "level": "L1",
+      "project": "causal",
+      "outcome": "passed",
+      "duration_ms": 5.933,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l1_unit/test_science_data_unit.py::test_econometric_preprocessor_log_returns_and_outliers",
+      "name": "test_econometric_preprocessor_log_returns_and_outliers",
+      "level": "L1",
+      "project": "econometrics",
+      "outcome": "passed",
+      "duration_ms": 3.997,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l1_unit/test_tetris_unit.py::test_tetris_board_bounds_and_valid_spawn",
+      "name": "test_tetris_board_bounds_and_valid_spawn",
+      "level": "L1",
+      "project": "tetris",
+      "outcome": "passed",
+      "duration_ms": 1.989,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l1_unit/test_tetris_unit.py::test_tetris_line_completion_and_removal",
+      "name": "test_tetris_line_completion_and_removal",
+      "level": "L1",
+      "project": "tetris",
+      "outcome": "passed",
+      "duration_ms": 0.654,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l2_integration/test_causal_inference_e2e.py::test_causal_pipeline_ate_recovery_and_cluster_se_inflation",
+      "name": "test_causal_pipeline_ate_recovery_and_cluster_se_inflation",
+      "level": "L2",
+      "project": "causal",
+      "outcome": "passed",
+      "duration_ms": 915.15,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l2_integration/test_chess_search_pipeline.py::test_chess_engine_search_returns_valid_move_and_score",
+      "name": "test_chess_engine_search_returns_valid_move_and_score",
+      "level": "L2",
+      "project": "chess",
+      "outcome": "passed",
+      "duration_ms": 26.983,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l2_integration/test_econometric_backtest.py::test_preprocessor_to_backtester_pipeline",
+      "name": "test_preprocessor_to_backtester_pipeline",
+      "level": "L2",
+      "project": "econometrics",
+      "outcome": "passed",
+      "duration_ms": 4.348,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l2_integration/test_subway_surfers_cpp_abi.py::test_subway_cpp_engine_lifecycle_and_actions",
+      "name": "test_subway_cpp_engine_lifecycle_and_actions",
+      "level": "L2",
+      "project": "subway",
+      "outcome": "passed",
+      "duration_ms": 2.952,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l2_integration/test_subway_surfers_cpp_abi.py::test_subway_save_manager_roundtrip",
+      "name": "test_subway_save_manager_roundtrip",
+      "level": "L2",
+      "project": "subway",
+      "outcome": "passed",
+      "duration_ms": 1.826,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l3_property_fuzz/test_fuzz_subway_cpp.py::test_subway_cpp_3000_tick_randomized_fuzz",
+      "name": "test_subway_cpp_3000_tick_randomized_fuzz",
+      "level": "L3",
+      "project": "subway",
+      "outcome": "passed",
+      "duration_ms": 15.795,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l3_property_fuzz/test_property_2048.py::test_2048_invariants_under_arbitrary_move_sequences",
+      "name": "test_2048_invariants_under_arbitrary_move_sequences",
+      "level": "L3",
+      "project": "2048",
+      "outcome": "passed",
+      "duration_ms": 41.964,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l3_property_fuzz/test_property_chudnovsky.py::test_chudnovsky_prefix_stability",
+      "name": "test_chudnovsky_prefix_stability",
+      "level": "L3",
+      "project": "chudnovsky",
+      "outcome": "passed",
+      "duration_ms": 24.849,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l3_property_fuzz/test_property_minesweeper_chess.py::test_minesweeper_safe_opening_and_mine_conservation",
+      "name": "test_minesweeper_safe_opening_and_mine_conservation",
+      "level": "L3",
+      "project": "minesweeper",
+      "outcome": "passed",
+      "duration_ms": 42.32,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l3_property_fuzz/test_property_minesweeper_chess.py::test_modern_chess_random_playout_preserves_both_kings",
+      "name": "test_modern_chess_random_playout_preserves_both_kings",
+      "level": "L3",
+      "project": "chess",
+      "outcome": "passed",
+      "duration_ms": 1.299,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l4_sla_reliability/test_native_suites_gate.py::test_native_project_suite_passes[2048_game]",
+      "name": "test_native_project_suite_passes[2048_game]",
+      "level": "L4",
+      "project": "general",
+      "outcome": "passed",
+      "duration_ms": 304.878,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l4_sla_reliability/test_native_suites_gate.py::test_native_project_suite_passes[chudnovsky_calc_gui]",
+      "name": "test_native_project_suite_passes[chudnovsky_calc_gui]",
+      "level": "L4",
+      "project": "general",
+      "outcome": "passed",
+      "duration_ms": 166.998,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l4_sla_reliability/test_native_suites_gate.py::test_native_project_suite_passes[kapman_game]",
+      "name": "test_native_project_suite_passes[kapman_game]",
+      "level": "L4",
+      "project": "general",
+      "outcome": "passed",
+      "duration_ms": 304.78,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l4_sla_reliability/test_native_suites_gate.py::test_native_project_suite_passes[flappy_bird_game]",
+      "name": "test_native_project_suite_passes[flappy_bird_game]",
+      "level": "L4",
+      "project": "general",
+      "outcome": "passed",
+      "duration_ms": 355.901,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l4_sla_reliability/test_performance_slas.py::test_sla_subway_cpp_1000_ticks",
+      "name": "test_sla_subway_cpp_1000_ticks",
+      "level": "L4",
+      "project": "subway",
+      "outcome": "passed",
+      "duration_ms": 7.338,
+      "sla_metrics": {
+        "sla_subway_cpp_1000_ticks_ms": 3.978
+      },
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l4_sla_reliability/test_performance_slas.py::test_sla_chudnovsky_1000_digits",
+      "name": "test_sla_chudnovsky_1000_digits",
+      "level": "L4",
+      "project": "chudnovsky",
+      "outcome": "passed",
+      "duration_ms": 4.458,
+      "sla_metrics": {
+        "sla_chudnovsky_1000_digits_ms": 2.032
+      },
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l4_sla_reliability/test_performance_slas.py::test_sla_2048_1000_moves",
+      "name": "test_sla_2048_1000_moves",
+      "level": "L4",
+      "project": "2048",
+      "outcome": "passed",
+      "duration_ms": 10.473,
+      "sla_metrics": {
+        "sla_game_2048_1000_moves_ms": 9.138
+      },
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l4_sla_reliability/test_performance_slas.py::test_sla_chess_depth2_search",
+      "name": "test_sla_chess_depth2_search",
+      "level": "L4",
+      "project": "chess",
+      "outcome": "passed",
+      "duration_ms": 27.815,
+      "sla_metrics": {
+        "sla_chess_depth2_search_ms": 26.262
+      },
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l4_sla_reliability/test_performance_slas.py::test_sla_minesweeper_100_boards",
+      "name": "test_sla_minesweeper_100_boards",
+      "level": "L4",
+      "project": "minesweeper",
+      "outcome": "passed",
+      "duration_ms": 23.887,
+      "sla_metrics": {
+        "sla_minesweeper_100_boards_ms": 21.97
+      },
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l4_sla_reliability/test_performance_slas.py::test_sla_causal_dgp_5000_rows",
+      "name": "test_sla_causal_dgp_5000_rows",
+      "level": "L4",
+      "project": "causal",
+      "outcome": "passed",
+      "duration_ms": 2.062,
+      "sla_metrics": {
+        "sla_causal_dgp_5000_rows_ms": 1.258
+      },
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l4_sla_reliability/test_soak_and_determinism.py::test_subway_cpp_create_destroy_soak_no_memory_leak",
+      "name": "test_subway_cpp_create_destroy_soak_no_memory_leak",
+      "level": "L4",
+      "project": "subway",
+      "outcome": "passed",
+      "duration_ms": 110.646,
+      "sla_metrics": {},
+      "longrepr": ""
+    },
+    {
+      "nodeid": "tests/l4_sla_reliability/test_soak_and_determinism.py::test_chudnovsky_strict_determinism",
+      "name": "test_chudnovsky_strict_determinism",
+      "level": "L4",
+      "project": "chudnovsky",
+      "outcome": "passed",
+      "duration_ms": 2.552,
+      "sla_metrics": {},
+      "longrepr": ""
+    }
+  ]
+}
