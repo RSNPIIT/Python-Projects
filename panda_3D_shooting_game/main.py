@@ -26,7 +26,7 @@ loadPrcFileData("", "audio-library-name null")
 
 from audio_generator import generate_all_sounds
 from texture_generator import generate_textures
-from sound_manager import load_sound_catalog
+from sound_manager import load_sound_catalog, load_game_settings, save_game_settings
 from particles import ParticleManager
 from map_manager import MapManager
 from enemy import EnemyManager
@@ -43,15 +43,22 @@ class CyberOpsGame(ShowBase):
         if not os.path.exists(tex_dir) or len(os.listdir(tex_dir)) < 5:
             generate_textures(tex_dir)
             
-        # Audio directory check
+        # Audio directory check (generate if missing any of the 19 audio assets)
         sound_dir = os.path.join(os.path.dirname(__file__), "sounds")
-        if not os.path.exists(sound_dir) or len(os.listdir(sound_dir)) < 10:
+        if not os.path.exists(sound_dir) or len(os.listdir(sound_dir)) < 19:
             print("Generating game audio assets...")
             generate_all_sounds(sound_dir)
-            
-        self.sound_mgr = load_sound_catalog(sound_dir)
+
+        self.settings = load_game_settings()
+        self.sound_mgr = load_sound_catalog(sound_dir, settings=self.settings)
+
+        # Bring window to foreground immediately on macOS so it never hides behind Terminal
+        if self.win is not None:
+            props = WindowProperties()
+            props.set_foreground(True)
+            self.win.request_properties(props)
         
-        # Initialize SimplePBR shaders if window is available
+        # Initialize SimplePBR shaders with graceful fallback if MSAA/shadows unsupported
         self.pbr_pipeline = None
         if self.win is not None:
             try:
@@ -64,7 +71,13 @@ class CyberOpsGame(ShowBase):
                 )
                 print("SimplePBR lighting, shadows, and 4x MSAA active!")
             except Exception as e:
-                print("PBR shader info:", e)
+                print("SimplePBR full init fallback:", e)
+                try:
+                    import simplepbr
+                    self.pbr_pipeline = simplepbr.init(enable_fog=True, enable_shadows=False, msaa_samples=0)
+                    print("SimplePBR compatibility mode active!")
+                except Exception as e2:
+                    print("Standard Panda3D renderer active:", e2)
         
         # Game State: 'MENU', 'PLAYING', 'PAUSED', 'GAME_OVER'
         self.game_state = 'MENU'
@@ -78,7 +91,15 @@ class CyberOpsGame(ShowBase):
             ("ULTRA (2.6x)", 2.6),
             ("LOW (0.6x)", 0.6)
         ]
-        self.sens_idx = 1  # Default to High/Trackpad friendly!
+        self.sens_idx = int(self.settings.get("sens_idx", 1)) % len(self.sens_options)
+
+        # Field-of-View options: (Label, Degrees)
+        self.fov_options = [
+            ("STANDARD (65°)", 65.0),
+            ("TACTICAL (72°)", 72.0),
+            ("WIDE (82°)", 82.0),
+        ]
+        self.fov_idx = int(self.settings.get("fov_idx", 1)) % len(self.fov_options)
         
         # Managers
         self.particle_mgr = ParticleManager(self.render)
@@ -109,6 +130,7 @@ class CyberOpsGame(ShowBase):
         # Global hotkeys
         self.accept('escape', self.handle_escape)
         self.accept('p', self.handle_escape)
+        self.accept('m', self.toggle_audio_mute)
         self.accept('enter', self.handle_enter)
         self.accept('1', self.select_map, [1])
         self.accept('2', self.select_map, [2])
@@ -170,12 +192,60 @@ class CyberOpsGame(ShowBase):
 
     def cycle_sensitivity(self):
         self.sens_idx = (self.sens_idx + 1) % len(self.sens_options)
-        label, mult = self.sens_options[self.sens_idx]
+        _, mult = self.sens_options[self.sens_idx]
+        self.settings["sens_idx"] = self.sens_idx
+        save_game_settings(self.settings)
         self.play_ui_sound('ui_click')
-        if hasattr(self, 'sens_value_node'):
-            self.sens_value_node.set_text(label)
         if self.player:
             self.player.sens_multiplier = mult
+        self.refresh_settings_labels()
+
+    def cycle_fov(self):
+        self.fov_idx = (self.fov_idx + 1) % len(self.fov_options)
+        _, fov_deg = self.fov_options[self.fov_idx]
+        self.settings["fov_idx"] = self.fov_idx
+        save_game_settings(self.settings)
+        self.play_ui_sound('ui_click')
+        if self.player:
+            self.player.base_fov = fov_deg
+        self.refresh_settings_labels()
+
+    def toggle_audio_mute(self):
+        if self.sound_mgr is None:
+            return
+        muted = self.sound_mgr.toggle_mute()
+        self.settings["muted"] = muted
+        if not muted:
+            self.play_ui_sound('ui_click')
+        self.refresh_settings_labels()
+
+    def cycle_master_volume(self):
+        if self.sound_mgr is None:
+            return
+        vol = self.sound_mgr.cycle_master_volume()
+        self.settings["master_volume"] = vol
+        self.settings["muted"] = self.sound_mgr.muted
+        if vol > 0.0:
+            self.play_ui_sound('ui_click')
+        self.refresh_settings_labels()
+
+    def refresh_settings_labels(self):
+        sens_label, _ = self.sens_options[self.sens_idx]
+        fov_label, _ = self.fov_options[self.fov_idx]
+        audio_label = self.sound_mgr.status_label() if self.sound_mgr else "ON"
+        if hasattr(self, 'sens_value_node'):
+            self.sens_value_node.set_text(sens_label)
+        if hasattr(self, 'menu_audio_value_node'):
+            self.menu_audio_value_node.set_text(audio_label)
+            col = (1.0, 0.42, 0.34, 1.0) if (self.sound_mgr and self.sound_mgr.muted) else (0.20, 0.94, 0.74, 1.0)
+            self.menu_audio_value_node.set_text_color(*col)
+        if hasattr(self, 'menu_fov_value_node'):
+            self.menu_fov_value_node.set_text(fov_label)
+        if hasattr(self, 'pause_audio_label'):
+            self.pause_audio_label.set_text(f"AUDIO: {audio_label}   [M]")
+        if hasattr(self, 'pause_vol_label'):
+            vol_pct = int(round((self.sound_mgr.master_volume if self.sound_mgr else 1.0) * 100))
+            self.pause_vol_label.set_text(f"MASTER VOLUME: {vol_pct}%")
 
     def _ui_panel(self, parent, name, x, z, width, height, color):
         cm = CardMaker(name)
@@ -322,15 +392,27 @@ class CyberOpsGame(ShowBase):
         self.btn_deploy = self._ui_button(self.menu_root, "deploy_target", -0.98, -0.48, 1.28, 0.15, self.start_game_button)
         self.btn_deploy.bind('enter', lambda _event: self.play_ui_sound('ui_hover'))
 
-        self._ui_label(self.menu_root, "sensitivity_label", "AIM SENSITIVITY", -1.52, -0.662, 0.019, (0.48, 0.65, 0.72, 1.0))
+        self._ui_label(self.menu_root, "sensitivity_label", "AIM SENSITIVITY", -1.52, -0.60, 0.018, (0.48, 0.65, 0.72, 1.0))
         sens_label, _ = self.sens_options[self.sens_idx]
-        self.sens_value_node, _ = self._ui_label(self.menu_root, "sensitivity_value", sens_label, -0.43, -0.662, 0.021, (0.16, 0.83, 0.96, 1.0), TextNode.A_right)
-        self._ui_line(self.menu_root, "settings_rule", [(-1.58, -0.695), (-0.39, -0.695)], Vec4(0.15, 0.27, 0.34, 0.7), 0.8)
-        self.btn_sens = self._ui_button(self.menu_root, "sensitivity_target", -0.98, -0.666, 1.22, 0.075, self.cycle_sensitivity)
+        self.sens_value_node, _ = self._ui_label(self.menu_root, "sensitivity_value", sens_label, -0.43, -0.60, 0.019, (0.16, 0.83, 0.96, 1.0), TextNode.A_right)
+        self.btn_sens = self._ui_button(self.menu_root, "sensitivity_target", -0.98, -0.60, 1.22, 0.055, self.cycle_sensitivity)
         self.btn_sens.bind('enter', lambda _event: self.play_ui_sound('ui_hover'))
 
-        self._ui_label(self.menu_root, "exit_label", "Q   EXIT TO DESKTOP", -1.52, -0.79, 0.021, (0.77, 0.39, 0.42, 0.95))
-        self.btn_exit = self._ui_button(self.menu_root, "exit_target", -0.98, -0.79, 1.22, 0.085, self.quit_game)
+        self._ui_label(self.menu_root, "menu_audio_label", "AUDIO  [M TO MUTE]", -1.52, -0.665, 0.018, (0.48, 0.65, 0.72, 1.0))
+        self.menu_audio_value_node, _ = self._ui_label(self.menu_root, "menu_audio_value", self.sound_mgr.status_label(), -0.43, -0.665, 0.019, (0.20, 0.94, 0.74, 1.0), TextNode.A_right)
+        self.btn_menu_audio = self._ui_button(self.menu_root, "menu_audio_target", -0.98, -0.665, 1.22, 0.055, self.cycle_master_volume)
+        self.btn_menu_audio.bind('enter', lambda _event: self.play_ui_sound('ui_hover'))
+
+        self._ui_label(self.menu_root, "menu_fov_label", "FIELD OF VIEW", -1.52, -0.73, 0.018, (0.48, 0.65, 0.72, 1.0))
+        fov_label, _ = self.fov_options[self.fov_idx]
+        self.menu_fov_value_node, _ = self._ui_label(self.menu_root, "menu_fov_value", fov_label, -0.43, -0.73, 0.019, (0.16, 0.83, 0.96, 1.0), TextNode.A_right)
+        self.btn_menu_fov = self._ui_button(self.menu_root, "menu_fov_target", -0.98, -0.73, 1.22, 0.055, self.cycle_fov)
+        self.btn_menu_fov.bind('enter', lambda _event: self.play_ui_sound('ui_hover'))
+
+        self._ui_line(self.menu_root, "settings_rule", [(-1.58, -0.765), (-0.39, -0.765)], Vec4(0.15, 0.27, 0.34, 0.7), 0.8)
+
+        self._ui_label(self.menu_root, "exit_label", "Q   EXIT TO DESKTOP", -1.52, -0.815, 0.020, (0.77, 0.39, 0.42, 0.95))
+        self.btn_exit = self._ui_button(self.menu_root, "exit_target", -0.98, -0.815, 1.22, 0.065, self.quit_game)
         self.btn_exit.bind('enter', lambda _event: self.play_ui_sound('ui_hover'))
 
         self._ui_label(self.menu_root, "brief_kicker", "FIELD INTELLIGENCE  /  01", 0.43, 0.65, 0.022, (0.16, 0.84, 0.96, 1.0))
@@ -359,14 +441,15 @@ class CyberOpsGame(ShowBase):
         self._ui_label(
             self.menu_root,
             "control_summary",
-            "WASD MOVE     SHIFT SPRINT     MOUSE AIM / FIRE     1–4 OR SCROLL SWITCH WEAPON     R RELOAD     ESC PAUSE",
-            -1.56,
+            "WASD MOVE   SHIFT SPRINT   1-5 WEAPON   B FIRE MODE   R RELOAD   M MUTE AUDIO   TAB MAP   ESC PAUSE",
+            -1.58,
             -0.94,
-            0.022,
+            0.021,
             (0.64, 0.78, 0.82, 1.0),
         )
-        self.menu_fade = 0.0
-        self.menu_root.set_alpha_scale(0.0)
+        self.menu_fade = 1.0
+        self.menu_root.set_alpha_scale(1.0)
+        self.refresh_settings_labels()
 
     # ==============================================================================
     # 2. Pause overlay
@@ -380,19 +463,26 @@ class CyberOpsGame(ShowBase):
         self._ui_line(self.pause_root, "pause_rule", [(-0.48, 0.34), (0.48, 0.34)], Vec4(0.11, 0.34, 0.42, 0.9), 1.0)
 
         actions = [
-            ("RESUME COMBAT", 0.20, self.handle_escape, Vec4(0.014, 0.27, 0.35, 0.95), (0.92, 0.98, 1.0, 1.0)),
-            ("RESTART MISSION", 0.00, self.restart_mission, Vec4(0.025, 0.075, 0.11, 0.95), (0.78, 0.88, 0.91, 1.0)),
-            ("RETURN TO LOBBY", -0.20, self.return_to_menu, Vec4(0.025, 0.075, 0.11, 0.95), (0.78, 0.88, 0.91, 1.0)),
-            ("QUIT TO DESKTOP", -0.40, self.quit_game, Vec4(0.12, 0.035, 0.045, 0.95), (1.0, 0.55, 0.54, 1.0)),
+            ("RESUME COMBAT", 0.24, self.handle_escape, Vec4(0.014, 0.27, 0.35, 0.95), (0.92, 0.98, 1.0, 1.0), None),
+            (f"AUDIO: {self.sound_mgr.status_label()}   [M]", 0.08, self.toggle_audio_mute, Vec4(0.022, 0.095, 0.14, 0.95), (0.20, 0.94, 0.74, 1.0), "pause_audio_label"),
+            (f"MASTER VOLUME: {int(round(self.sound_mgr.master_volume * 100))}%", -0.07, self.cycle_master_volume, Vec4(0.022, 0.085, 0.13, 0.95), (0.16, 0.85, 0.98, 1.0), "pause_vol_label"),
+            ("RESTART MISSION", -0.22, self.restart_mission, Vec4(0.025, 0.075, 0.11, 0.95), (0.78, 0.88, 0.91, 1.0), None),
+            ("RETURN TO LOBBY", -0.37, self.return_to_menu, Vec4(0.025, 0.075, 0.11, 0.95), (0.78, 0.88, 0.91, 1.0), None),
+            ("QUIT TO DESKTOP", -0.52, self.quit_game, Vec4(0.12, 0.035, 0.045, 0.95), (1.0, 0.55, 0.54, 1.0), None),
         ]
         targets = []
-        for label, z, command, color, text_color in actions:
-            self._ui_panel(self.pause_root, f"pause_action_{label}", 0.0, z, 0.98, 0.145, color)
-            self._ui_label(self.pause_root, f"pause_label_{label}", label, 0.0, z - 0.012, 0.027, text_color, TextNode.A_center)
-            target = self._ui_button(self.pause_root, f"pause_target_{label}", 0.0, z, 0.98, 0.145, command)
+        for idx_a, (label, z, command, color, text_color, attr_name) in enumerate(actions):
+            self._ui_panel(self.pause_root, f"pause_action_{idx_a}", 0.0, z, 0.98, 0.118, color)
+            lbl_node, _ = self._ui_label(self.pause_root, f"pause_label_{idx_a}", label, 0.0, z - 0.010, 0.024, text_color, TextNode.A_center)
+            if attr_name:
+                setattr(self, attr_name, lbl_node)
+            target = self._ui_button(self.pause_root, f"pause_target_{idx_a}", 0.0, z, 0.98, 0.118, command)
             target.bind('enter', lambda _event: self.play_ui_sound('ui_hover'))
             targets.append(target)
-        self.btn_resume, self.btn_restart, self.btn_lobby, self.btn_pause_quit = targets
+        self.btn_resume = targets[0]
+        self.btn_restart = targets[3]
+        self.btn_lobby = targets[4]
+        self.btn_pause_quit = targets[5]
 
     # ==============================================================================
     # 3. Mission failed overlay
@@ -500,9 +590,11 @@ class CyberOpsGame(ShowBase):
         spawn_pos = Vec3(0, -24, 0)
         self.player = Player(self, spawn_pos)
         
-        # Apply selected sensitivity multiplier
+        # Apply selected sensitivity & FOV settings
         _, sens_mult = self.sens_options[self.sens_idx]
+        _, fov_deg = self.fov_options[self.fov_idx]
         self.player.sens_multiplier = sens_mult
+        self.player.base_fov = fov_deg
         
         self.hud = HUD(self.aspect2d, self.render2d)
         self.minimap = Minimap(self.aspect2d, self.player, self.map_manager, self.enemy_manager)
@@ -581,8 +673,7 @@ class CyberOpsGame(ShowBase):
     def quit_game(self):
         print("Exiting CYBER OPS...")
         if hasattr(self, 'sound_mgr') and self.sound_mgr:
-            for s in self.sound_mgr.values():
-                s.stop()
+            self.sound_mgr.stop_all()
         sys.exit(0)
 
 if __name__ == "__main__":
