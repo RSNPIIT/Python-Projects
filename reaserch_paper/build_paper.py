@@ -48,6 +48,10 @@ CSS = """
 
 @page toc {
     margin: 0.72in 0.76in 0.76in 0.76in;
+    background-image: url("__WM_NPTEL__");
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: 4.3in auto;
     @top-center {
         content: "TABLE OF CONTENTS";
         font-family: "Times New Roman", Georgia, serif;
@@ -71,6 +75,10 @@ CSS = """
 
 @page appendix {
     margin: 0.74in 0.76in 0.76in 0.76in;
+    background-image: url("__WM_IEEE__");
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: 5.0in auto;
     @top-center {
         content: "APPENDIX AND GENERAL PRELIMINARIES";
         font-family: "Times New Roman", Georgia, serif;
@@ -123,6 +131,52 @@ CSS = """
     }
 }
 
+@page ieee:right {
+    background-image: url("__WM_NPTEL__");
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: 4.3in auto;
+}
+
+@page ieee:left {
+    background-image: url("__WM_IEEE__");
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: 5.0in auto;
+}
+
+@page ieee_end {
+    size: letter;
+    margin: 0.75in 0.62in 0.78in 0.62in;
+    background-image: none;
+    @top-center {
+        content: "REDEFINING TRACTABILITY: QUANTUM COMPUTING AND BQP ON THE P VS. NP LANDSCAPE";
+        font-family: "Times New Roman", Georgia, serif;
+        font-size: 7.5pt;
+        letter-spacing: 0.04em;
+        color: #555555;
+        border-bottom: 0.4pt solid #CCCCCC;
+        padding-bottom: 3pt;
+        margin-bottom: 8pt;
+    }
+    @bottom-left {
+        content: "(c) Ramrup Satpati";
+        font-family: "Times New Roman", Georgia, serif;
+        font-size: 8.5pt;
+        color: #444444;
+        border-top: 0.4pt solid #DDDDDD;
+        padding-top: 3pt;
+    }
+    @bottom-right {
+        content: counter(page);
+        font-family: "Times New Roman", Georgia, serif;
+        font-size: 9pt;
+        color: #222222;
+        border-top: 0.4pt solid #DDDDDD;
+        padding-top: 3pt;
+    }
+}
+
 * {
     box-sizing: border-box;
 }
@@ -132,7 +186,44 @@ body {
     padding: 0;
     font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
     color: #111111;
-    background: #FFFFFF;
+    background: transparent;
+}
+
+.ieee-body.end-page-wrap {
+    page: ieee_end !important;
+}
+
+.thankyou-section {
+    column-span: all;
+    margin-top: 34pt;
+    padding-top: 16pt;
+    text-align: center;
+    break-inside: avoid;
+}
+
+.thankyou-rule {
+    width: 100%;
+    height: 1.2pt;
+    background: linear-gradient(to right, transparent, #7A1216 20%, #C89B3C 50%, #7A1216 80%, transparent);
+    margin: 0 auto 20pt auto;
+}
+
+.thankyou-en {
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 17pt;
+    font-weight: bold;
+    font-style: italic;
+    color: #1B365D;
+    letter-spacing: 0.05em;
+    margin: 0 0 6pt 0;
+}
+
+.thankyou-bn {
+    font-family: "Kohinoor Bangla", "Bangla MN", "Bangla Sangam MN", "Noto Sans Bengali", serif;
+    font-size: 16pt;
+    font-weight: 600;
+    color: #7A1216;
+    margin: 0;
 }
 
 /* ==================== PAGE 1: COVER PAGE ==================== */
@@ -1184,6 +1275,8 @@ def build_html() -> str:
 
 def main() -> None:
     html = build_html()
+    html = html.replace("__WM_NPTEL__", asset_uri("watermark_nptel.png"))
+    html = html.replace("__WM_IEEE__", asset_uri("watermark_ieee.png"))
     HTML_OUT.write_text(html, encoding="utf-8")
     weasyprint.HTML(string=html, base_url=str(ROOT)).write_pdf(str(PDF_OUT))
     reader = PdfReader(str(PDF_OUT))
