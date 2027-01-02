@@ -150,8 +150,7 @@ flask_apps/login_app/downloads/
 # ========================
 # Things related to special promo materials pushed by Git Large File System
 # ========================
-!media/*.mp4
-!media/*.mp3
+!media/*.mp*
 !reaserch_paper/*.html
 
 # ========================
